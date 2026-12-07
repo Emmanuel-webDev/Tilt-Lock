@@ -5,8 +5,8 @@ node_modules/
 .vercel/
 .expo/
 dist/
-android/
-ios/
+/app/android/
+/app/ios/
 *.apk
 *.aab
 *.keystore

@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@solana-mobile/skr-genesis-token": "^1.0.0",
-    "@solana/kit": "^2.0.0",
+    "@solana/kit": "^5.0.0",
     "bs58": "^6.0.0",
     "tweetnacl": "^1.0.3"
   },
