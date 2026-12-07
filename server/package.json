@@ -1,0 +1,27 @@
+{
+  "name": "tiltlock-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stateless API proxy for TiltLock: keeps the CoinGecko key off the device.",
+  "scripts": {
+    "dev": "vercel dev",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@solana-mobile/skr-genesis-token": "^1.0.0",
+    "@solana/kit": "^2.0.0",
+    "bs58": "^6.0.0",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@vercel/node": "^5.0.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
