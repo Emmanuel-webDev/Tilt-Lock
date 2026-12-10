@@ -40,3 +40,14 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
 - Implemented S5 official CoinGecko attribution (`app/assets/images/coingecko-logo-white.png`, `"Data powered by"` + hyperlink in `CoinGeckoBadge`, rendered on Dashboard, Trades, Park, and Overlay).
 - Added S6 `app/eas.json` (`development`, `preview` APK, `production` profiles).
 - Updated S7 `README.md` with exact required section titles and created `docs/SUBMISSION.md`.
+
+### Live CoinGecko Smoke Test & Vercel Production Deploy
+- Ran `server/scripts/smoke.mjs` against live wallet `4BdmwiVZKSKUn5R5ctjqi59CHnyeepDTrT5Pv9G1YDVg`:
+  - `/balances?networks=solana` (200): confirmed `address`, `decimals`, `balance_raw`, `balance`, `value_usd`, `h24_price_change_percentage`, `total_reserve_in_usd` all match `normalizeHolding`. Added regression test `server/tests/coingecko.test.ts` (13/13 server tests passing).
+  - `/pnl?networks=solana` (200): confirmed `token_stats` has `address`, `symbol`, `average_buy_price_usd`.
+  - `/trades` (200): wallet had 0 trades in the last 30 days; verified all `RawTrade` attributes against CoinGecko's live OpenAPI spec (`docs.coingecko.com/reference/wallet-trades.md`).
+- Verified `hasSeekerGenesisToken` against installed `@solana-mobile/skr-genesis-token/dist/index.d.ts` and Jupiter `https://lite-api.jup.ag/swap/v1/quote` (200).
+- **Setback**: First Vercel production deploy returned `500 FUNCTION_INVOCATION_FAILED` (`ERR_MODULE_NOT_FOUND: Cannot find module '/var/task/src/http.ts'`).
+- **Fix**: Switched server relative imports from `.ts` to `.js` with `moduleResolution: "NodeNext"` and compiled tests via `tsc && node --test dist/tests/*.test.js` (`9eee048`).
+- Redeployed `tiltlock-server` to `https://tiltlock-server.vercel.app`: verified HTTP 200 on `/api/health`, `/api/tilt/status`, `/api/wallet/holdings`, and `/api/seeker/challenge`.
+- Set `EXPO_PUBLIC_API_BASE_URL=https://tiltlock-server.vercel.app` in `app/eas.json` (`preview`, `development`, `production`) and gitignored `app/.env`.
