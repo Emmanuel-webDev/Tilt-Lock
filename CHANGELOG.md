@@ -4,11 +4,17 @@ All notable milestones and changes to TiltLock will be documented here.
 
 ## [Unreleased]
 
+### Added
+- Live CoinGecko `/balances` contract regression test (`server/tests/coingecko.test.ts`).
+- Deployed `tiltlock-server` to Vercel production (`https://tiltlock-server.vercel.app`) with verified `/api/health`, `/api/tilt/status`, `/api/wallet/holdings`, and `/api/seeker/challenge` endpoints.
+- Wired `EXPO_PUBLIC_API_BASE_URL=https://tiltlock-server.vercel.app` into `app/eas.json` build profiles.
+
+### Fixed
+- Converted `server/` relative imports from `.ts` to `.js` (`NodeNext` resolution) so Vercel Node ESM serverless functions resolve compiled modules cleanly.
+
 ### Still Open
-- Official CoinGecko attribution badge across Dashboard, Trades, Park, and Overlay.
-- `app/eas.json` preview/production APK profiles, updated `README.md`, and `docs/SUBMISSION.md`.
-- Live CoinGecko smoke test (`server/scripts/smoke.mjs`) and Vercel production deploy.
-- First preview APK release (`v0.4.0-first-apk`) and final submission (`v1.0.0-submission`).
+- Build first TiltLock preview APK (`v0.4.0-first-apk`) and run full physical-device walkthrough (Fake Wallet connect+sign, permissions, guarded apps, Simulate tilt, native Kotlin overlay, Park).
+- Final submission pass, screenshots, demo video, and `v1.0.0-submission`.
 
 ## [0.3.0-empty-state] - 2026-12-10
 
