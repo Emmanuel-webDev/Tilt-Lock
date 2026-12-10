@@ -1,14 +1,19 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { CoinGeckoBadge, Card, H1, P, Screen, Small, usd } from '../components/ui';
+import { Banner, CoinGeckoBadge, Card, H1, P, Screen, Small, usd } from '../components/ui';
+import { sampleBannerText } from '../core/sampleState';
 import { useTilt } from '../hooks/useTilt';
+import { useStore } from '../state/store';
 import { color } from '../theme/tokens';
 
 export default function Trades() {
   const { trades, metrics } = useTilt();
+  const { demoMode, sampleData } = useStore();
+  const sampleBanner = sampleBannerText({ demoMode, sampleData });
   return (
     <Screen>
       <H1>Last 24 hours</H1>
+      {sampleBanner && <Banner text={sampleBanner} />}
       {metrics && <P>Net result {usd(metrics.net24hUsd)} across {metrics.closedTrades24h} closed trades.</P>}
       {trades.length === 0 && <P>No closed trades in the last 24 hours.</P>}
       {trades.map((t) => (

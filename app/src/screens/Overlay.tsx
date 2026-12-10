@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { BackHandler, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TiltGuard } from '../../modules/tilt-guard';
-import { Button, CoinGeckoBadge, P, Screen, Small, usd } from '../components/ui';
+import { Banner, Button, CoinGeckoBadge, P, Screen, Small, usd } from '../components/ui';
 import { OVERRIDE_GRACE_MS, OVERRIDE_PHRASE, OVERRIDE_WAIT_SECONDS } from '../config';
+import { sampleBannerText } from '../core/sampleState';
 import { nextMorning } from '../core/time';
 import { useTilt } from '../hooks/useTilt';
 import type { RootStackParamList } from '../navigation/types';
@@ -13,7 +14,8 @@ import { color, radius, type } from '../theme/tokens';
 
 export default function Overlay({ navigation }: NativeStackScreenProps<RootStackParamList, 'Overlay'>) {
   const { metrics, evaluation } = useTilt();
-  const { limits, lockoutUntil, setLockout, setOverride, logEvent } = useStore();
+  const { limits, lockoutUntil, demoMode, sampleData, setLockout, setOverride, logEvent } = useStore();
+  const sampleBanner = sampleBannerText({ demoMode, sampleData });
   const [overriding, setOverriding] = useState(false);
   const [seconds, setSeconds] = useState(OVERRIDE_WAIT_SECONDS);
   const [phrase, setPhrase] = useState('');
@@ -53,6 +55,7 @@ export default function Overlay({ navigation }: NativeStackScreenProps<RootStack
   return (
     <Screen style={{ gap: 18 }}>
       <View style={{ height: 6, borderRadius: 3, backgroundColor: color.trip }} />
+      {sampleBanner && <Banner text={sampleBanner} />}
       <Text style={[type.small, { color: color.trip }]}>{lockedOut && evaluation?.level !== 'tripped' ? 'You locked yourself out' : 'You crossed your limit'}</Text>
       <Text style={[type.hero, { color: color.text, fontSize: 72 }]} accessibilityLabel={`Lost ${usd(loss)} in 24 hours`}>{usd(-loss)}</Text>
       <P style={{ marginTop: -12 }}>realized in the last 24 hours</P>
