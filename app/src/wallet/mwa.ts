@@ -2,13 +2,15 @@ import { transact } from '@solana-mobile/mobile-wallet-adapter-protocol-web3js';
 import { PublicKey, VersionedTransaction } from '@solana/web3.js';
 import { Buffer } from 'buffer';
 import { api } from '../api/client';
+import { extractDetachedSignature } from '../core/connectFlow';
+import type { WalletSession } from '../core/connectFlow';
 
-const IDENTITY = { name: 'TiltLock', uri: 'https://tiltlock.app', icon: 'favicon.ico' } as const;
+const IDENTITY = { name: 'TiltLock', uri: 'https://tiltlock.app' } as const;
 const CHAIN = 'solana:mainnet' as const;
 
 const toBase58 = (b64: string) => new PublicKey(Buffer.from(b64, 'base64')).toBase58();
 
-export interface Session { address: string; authToken: string }
+export type Session = WalletSession;
 
 export async function connectWallet(): Promise<Session> {
   return transact(async (wallet) => {
@@ -27,7 +29,7 @@ export async function verifySeeker(session: Session): Promise<boolean> {
       payloads: [new TextEncoder().encode(message)],
     });
     // MWA returns message || signature; the signature is the trailing 64 bytes.
-    return Buffer.from(signed!.slice(-64)).toString('base64');
+    return Buffer.from(extractDetachedSignature(signed!)).toString('base64');
   });
   const res = await api.seekerVerify({ wallet: session.address, message, proof, signature });
   return res.isSeeker;
