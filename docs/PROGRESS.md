@@ -56,3 +56,5 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
 - **Setback**: First EAS `preview` build (`267db1c4-f367-41c4-a92a-81fe982cca49`) failed in the **Bundle JavaScript** phase.
 - **Diagnosis**: Reproduced locally with `npx expo export --platform android`: leftover `app/babel.config.js` from Expo 54 referenced top-level `babel-preset-expo`, which is nested inside `expo` in Expo SDK 58 (the official template ships with no `babel.config.js`).
 - **Fix**: Removed `app/babel.config.js` and verified `npx expo export --platform android` produces the full 1,278-module Hermes `.hbc` bundle (including `coingecko-logo-white.png`) cleanly.
+- Second EAS `preview` build (`920b8560-1c15-4ed0-8c11-4534cb9f8f45`) compiled and finished cleanly (including `modules/tilt-guard`), **but failed to open on-device**.
+- **Next**: Hardened startup hydration (`onRehydrateStorage` always sets `hydrated: true`) and guarded `globalThis.Buffer` assignment; switching to an EAS `development` client APK so Metro surfaces exact runtime errors and allows instant JS reload until all flows pass.
