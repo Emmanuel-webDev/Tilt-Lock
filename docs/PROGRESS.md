@@ -51,3 +51,8 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
 - **Fix**: Switched server relative imports from `.ts` to `.js` with `moduleResolution: "NodeNext"` and compiled tests via `tsc && node --test dist/tests/*.test.js` (`9eee048`).
 - Redeployed `tiltlock-server` to `https://tiltlock-server.vercel.app`: verified HTTP 200 on `/api/health`, `/api/tilt/status`, `/api/wallet/holdings`, and `/api/seeker/challenge`.
 - Set `EXPO_PUBLIC_API_BASE_URL=https://tiltlock-server.vercel.app` in `app/eas.json` (`preview`, `development`, `production`) and gitignored `app/.env`.
+
+### First TiltLock Preview APK Build Setback & Fix
+- **Setback**: First EAS `preview` build (`267db1c4-f367-41c4-a92a-81fe982cca49`) failed in the **Bundle JavaScript** phase.
+- **Diagnosis**: Reproduced locally with `npx expo export --platform android`: leftover `app/babel.config.js` from Expo 54 referenced top-level `babel-preset-expo`, which is nested inside `expo` in Expo SDK 58 (the official template ships with no `babel.config.js`).
+- **Fix**: Removed `app/babel.config.js` and verified `npx expo export --platform android` produces the full 1,278-module Hermes `.hbc` bundle (including `coingecko-logo-white.png`) cleanly.
