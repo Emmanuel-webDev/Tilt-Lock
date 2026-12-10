@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { USDC, WSOL, computeMetrics, parseSwaps } from '../src/metrics.ts';
-import type { Seed } from '../src/metrics.ts';
+import { USDC, WSOL, computeMetrics, parseSwaps } from '../src/metrics.js';
+import type { Seed } from '../src/metrics.js';
 
 const NOW = Date.parse('2026-12-05T12:00:00Z');
 const min = (m: number) => new Date(NOW - m * 60_000).toISOString();

@@ -1,7 +1,7 @@
-import { cached } from './cache.ts';
-import { fetchWalletPnlTokens, fetchWalletTrades } from './coingecko.ts';
-import { closeTrades, computeMetrics, parseSwaps } from './metrics.ts';
-import type { ClosedTrade, Seed, TiltMetrics } from './metrics.ts';
+import { cached } from './cache.js';
+import { fetchWalletPnlTokens, fetchWalletTrades } from './coingecko.js';
+import { closeTrades, computeMetrics, parseSwaps } from './metrics.js';
+import type { ClosedTrade, Seed, TiltMetrics } from './metrics.js';
 
 export interface TiltSnapshot { metrics: TiltMetrics; closed24h: ClosedTrade[] }
 

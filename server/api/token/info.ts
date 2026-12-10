@@ -1,7 +1,7 @@
-import { route, query } from '../../src/http.ts';
-import { assertSolanaAddress } from '../../src/validate.ts';
-import { cached } from '../../src/cache.ts';
-import { fetchTokenInfo } from '../../src/coingecko.ts';
+import { route, query } from '../../src/http.js';
+import { assertSolanaAddress } from '../../src/validate.js';
+import { cached } from '../../src/cache.js';
+import { fetchTokenInfo } from '../../src/coingecko.js';
 
 export default route(['GET'], async (req) => {
   const mint = assertSolanaAddress(query(req, 'mint'), 'mint');

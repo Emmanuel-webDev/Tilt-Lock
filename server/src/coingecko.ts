@@ -1,4 +1,4 @@
-import { HttpError, readEnv, requireEnv } from './env.ts';
+import { HttpError, readEnv, requireEnv } from './env.js';
 
 export interface RawTrade {
   id: string;

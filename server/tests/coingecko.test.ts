@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeHolding } from '../src/coingecko.ts';
+import { normalizeHolding } from '../src/coingecko.js';
 
 test('normalizeHolding parses live CoinGecko /balances response shape', () => {
   // Exact field names and value types observed from live GET /onchain/wallets/{address}/balances?networks=solana

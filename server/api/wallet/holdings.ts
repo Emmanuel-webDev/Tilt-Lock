@@ -1,8 +1,8 @@
-import { route, query } from '../../src/http.ts';
-import { assertSolanaAddress } from '../../src/validate.ts';
-import { cached } from '../../src/cache.ts';
-import { fetchHoldings } from '../../src/coingecko.ts';
-import { QUOTE_MINTS } from '../../src/metrics.ts';
+import { route, query } from '../../src/http.js';
+import { assertSolanaAddress } from '../../src/validate.js';
+import { cached } from '../../src/cache.js';
+import { fetchHoldings } from '../../src/coingecko.js';
+import { QUOTE_MINTS } from '../../src/metrics.js';
 
 const MIN_LIQUIDITY_USD = 10_000;
 

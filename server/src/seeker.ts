@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import nacl from 'tweetnacl';
 import bs58 from 'bs58';
-import { HttpError, readEnv, requireEnv } from './env.ts';
+import { HttpError, readEnv, requireEnv } from './env.js';
 
 const MAX_AGE_MS = 5 * 60_000;
 

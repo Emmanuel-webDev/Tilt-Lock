@@ -1,4 +1,4 @@
-import { HttpError } from './env.ts';
+import { HttpError } from './env.js';
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 

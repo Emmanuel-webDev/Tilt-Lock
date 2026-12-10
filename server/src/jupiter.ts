@@ -1,5 +1,5 @@
-import { HttpError, readEnv } from './env.ts';
-import { USDC, WSOL } from './metrics.ts';
+import { HttpError, readEnv } from './env.js';
+import { USDC, WSOL } from './metrics.js';
 
 export const SKR = 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3';
 // Parking targets are allow-listed so the endpoint cannot be used as an open swap proxy.

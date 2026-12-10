@@ -1,7 +1,7 @@
-import { route, query } from '../../src/http.ts';
-import { HttpError } from '../../src/env.ts';
-import { assertSolanaAddress, intParam } from '../../src/validate.ts';
-import { PARK_TARGETS, quote } from '../../src/jupiter.ts';
+import { route, query } from '../../src/http.js';
+import { HttpError } from '../../src/env.js';
+import { assertSolanaAddress, intParam } from '../../src/validate.js';
+import { PARK_TARGETS, quote } from '../../src/jupiter.js';
 
 export default route(['GET'], async (req) => {
   const inputMint = assertSolanaAddress(query(req, 'inputMint'), 'inputMint');
