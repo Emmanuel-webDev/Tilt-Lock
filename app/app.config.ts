@@ -3,6 +3,7 @@ import type { ExpoConfig } from 'expo/config';
 const config: ExpoConfig = {
   name: 'TiltLock',
   slug: 'tiltlock',
+  owner: 'nze_21',
   version: '1.0.0',
   scheme: 'tiltlock',
   orientation: 'portrait',
@@ -48,6 +49,9 @@ const config: ExpoConfig = {
   ],
   extra: {
     apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? '',
+    eas: {
+      projectId: '88fecebf-87b1-472c-8782-dabc9e58cb4c',
+    },
   },
 };
 
