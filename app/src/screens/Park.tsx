@@ -7,6 +7,7 @@ import type { Holding, SwapQuote } from '../api/client';
 import { Banner, Button, Card, CoinGeckoBadge, H1, P, Screen, Small, usd } from '../components/ui';
 import { PARK_TARGETS } from '../config';
 import { nextMorning } from '../core/time';
+import { shouldUseSampleData } from '../core/sampleState';
 import { demoHoldings } from '../demo/sample';
 import type { RootStackParamList } from '../navigation/types';
 import { syncGuard } from '../state/guardSync';
@@ -17,7 +18,8 @@ import { signAndSend } from '../wallet/mwa';
 type Target = (typeof PARK_TARGETS)[number];
 
 export default function Park({ navigation }: NativeStackScreenProps<RootStackParamList, 'Park'>) {
-  const { wallet, authToken, demoMode, setLockout, logEvent } = useStore();
+  const { wallet, authToken, demoMode, sampleData, setLockout, logEvent } = useStore();
+  const usingSample = shouldUseSampleData({ demoMode, sampleData });
   const [holdings, setHoldings] = useState<Holding[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
   const [target, setTarget] = useState<Target>(PARK_TARGETS[0]);
@@ -29,17 +31,17 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
   useEffect(() => {
     (async () => {
       try {
-        const list = demoMode ? demoHoldings() : wallet ? (await api.holdings(wallet)).holdings : [];
+        const list = usingSample ? demoHoldings() : wallet ? (await api.holdings(wallet)).holdings : [];
         setHoldings(list);
         setPicked(list.filter((h) => h.exitable).map((h) => h.address));
       } catch (e) { setError(e instanceof Error ? e.message : 'Could not load your holdings.'); }
       finally { setLoading(false); }
     })();
-  }, [demoMode, wallet]);
+  }, [usingSample, wallet]);
 
-  // Live quotes for the selection. Demo mode skips the router.
+  // Live quotes for the selection. Sample/demo mode skips the router.
   useEffect(() => {
-    if (demoMode) return;
+    if (usingSample) return;
     let cancelled = false;
     setQuotes({});
     picked.forEach(async (mint) => {
@@ -51,7 +53,7 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
       } catch { if (!cancelled) setQuotes((p) => ({ ...p, [mint]: 'error' })); }
     });
     return () => { cancelled = true; };
-  }, [picked, target, holdings, demoMode]);
+  }, [picked, target, holdings, usingSample]);
 
   const totalOut = useMemo(() => {
     let sum = 0;
@@ -59,12 +61,12 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
     return sum;
   }, [quotes, target]);
 
-  const ready = picked.length > 0 && (demoMode || picked.every((m) => quotes[m] && quotes[m] !== 'error'));
+  const ready = picked.length > 0 && (usingSample || picked.every((m) => quotes[m] && quotes[m] !== 'error'));
 
   const park = async () => {
     setBusy(true); setError(null);
     try {
-      if (!demoMode) {
+      if (!usingSample) {
         if (!wallet || !authToken) throw new Error('Connect your wallet first.');
         const txs: string[] = [];
         for (const m of picked) {
@@ -76,7 +78,7 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
       }
       const until = nextMorning();
       setLockout(until);
-      logEvent('parked', `${demoMode ? '(demo) ' : ''}Parked ${picked.length} token(s) into ${target.symbol}`);
+      logEvent('parked', `${usingSample ? '(sample) ' : ''}Parked ${picked.length} token(s) into ${target.symbol}`);
       syncGuard();
       TiltGuard.goHome();
     } catch (e) {
@@ -88,7 +90,7 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
     <Screen>
       <H1>Park your funds</H1>
       <P>Swap your long-tail tokens into one safer asset. You sign every swap in your wallet.</P>
-      {demoMode && <Banner text="Demo mode: no transaction will be sent." />}
+      {usingSample && <Banner text={demoMode ? 'Demo mode: sample holdings, no transaction will be sent.' : 'Sample data loaded: sample holdings, no transaction will be sent.'} />}
       {error && <Banner tone="trip" text={error} />}
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -115,13 +117,13 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
               {h.exitable
                 ? <Small>Pool liquidity {h.liquidityUsd !== null ? usd(h.liquidityUsd) : 'unknown'}</Small>
                 : <Small style={{ color: color.warn }}>Too thin to exit safely. The pool is too small for this position.</Small>}
-              {on && !demoMode && quotes[h.address] === 'error' && <Small style={{ color: color.trip }}>No route found for this token.</Small>}
+              {on && !usingSample && quotes[h.address] === 'error' && <Small style={{ color: color.trip }}>No route found for this token.</Small>}
             </Card>
           </Pressable>
         );
       })}
 
-      {!demoMode && picked.length > 0 && <P>Estimated you receive about {totalOut.toLocaleString('en-US', { maximumFractionDigits: 4 })} {target.symbol}. Final amount can differ with price movement.</P>}
+      {!usingSample && picked.length > 0 && <P>Estimated you receive about {totalOut.toLocaleString('en-US', { maximumFractionDigits: 4 })} {target.symbol}. Final amount can differ with price movement.</P>}
       <Button label={`Park into ${target.symbol}`} onPress={park} loading={busy} disabled={!ready} />
       <Button label="Not now" kind="quiet" onPress={() => navigation.goBack()} />
       <CoinGeckoBadge />

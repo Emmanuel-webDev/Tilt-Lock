@@ -12,6 +12,7 @@ interface State {
   isSeeker: boolean;
   sgtPreview: boolean;
   demoMode: boolean;
+  sampleData: boolean;
   demoTripped: boolean;
   onboarded: boolean;
   watched: string[];
@@ -28,6 +29,7 @@ interface Actions {
   setSeeker: (v: boolean) => void;
   setSgtPreview: (v: boolean) => void;
   enterDemo: () => void;
+  setSampleData: (v: boolean) => void;
   setDemoTripped: (v: boolean) => void;
   setOnboarded: (v: boolean) => void;
   setWatched: (pkgs: string[]) => void;
@@ -40,7 +42,7 @@ interface Actions {
 
 const initial: Omit<State, 'hydrated'> = {
   wallet: null, authToken: null, isSeeker: false, sgtPreview: false,
-  demoMode: false, demoTripped: false, onboarded: false, watched: [],
+  demoMode: false, sampleData: false, demoTripped: false, onboarded: false, watched: [],
   limits: DEFAULT_LIMITS, pending: null, lockoutUntil: 0, overrideUntil: 0, events: [],
 };
 
@@ -49,11 +51,12 @@ export const useStore = create<State & Actions>()(
     (set, get) => ({
       ...initial,
       hydrated: false,
-      setSession: (wallet, authToken) => set({ wallet, authToken, demoMode: false }),
+      setSession: (wallet, authToken) => set({ wallet, authToken, demoMode: false, sampleData: false, demoTripped: false }),
       disconnect: () => set({ ...initial, hydrated: true }),
       setSeeker: (isSeeker) => set({ isSeeker }),
       setSgtPreview: (sgtPreview) => set({ sgtPreview }),
-      enterDemo: () => set({ demoMode: true, wallet: null, authToken: null }),
+      enterDemo: () => set({ demoMode: true, sampleData: false, wallet: null, authToken: null }),
+      setSampleData: (sampleData) => set((s) => ({ sampleData, demoTripped: sampleData ? s.demoTripped : false })),
       setDemoTripped: (demoTripped) => set({ demoTripped }),
       setOnboarded: (onboarded) => set({ onboarded }),
       setWatched: (watched) => set({ watched }),

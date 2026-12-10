@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '../config';
+import { shouldForceTripped } from '../core/sampleState';
 import { TiltGuard } from '../../modules/tilt-guard';
 import type { GuardConfig } from '../../modules/tilt-guard';
 import { useStore } from './store';
@@ -13,7 +14,7 @@ export function buildGuardConfig(): GuardConfig {
     limits: s.limits,
     lockoutUntil: s.lockoutUntil,
     overrideUntil: s.overrideUntil,
-    forceTripped: s.demoMode && s.demoTripped,
+    forceTripped: shouldForceTripped(s),
   };
 }
 

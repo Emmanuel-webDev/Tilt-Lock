@@ -17,7 +17,7 @@ export default function App() {
     return useStore.subscribe((s, p) => {
       if (s.limits !== p.limits || s.watched !== p.watched || s.lockoutUntil !== p.lockoutUntil
         || s.overrideUntil !== p.overrideUntil || s.onboarded !== p.onboarded || s.demoTripped !== p.demoTripped
-        || s.wallet !== p.wallet) syncGuard();
+        || s.sampleData !== p.sampleData || s.wallet !== p.wallet) syncGuard();
     });
   }, [hydrated]);
 
