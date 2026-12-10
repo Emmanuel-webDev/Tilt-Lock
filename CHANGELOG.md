@@ -5,12 +5,21 @@ All notable milestones and changes to TiltLock will be documented here.
 ## [Unreleased]
 
 ### Still Open
-- Connect-and-sign flow with graceful fallback (`v0.2.0-wallet-flow`).
 - Empty-wallet Dashboard state and separate sample-data flag (`v0.3.0-empty-state`).
 - Official CoinGecko attribution badge across Dashboard, Trades, Park, and Overlay.
 - `app/eas.json` preview/production APK profiles, updated `README.md`, and `docs/SUBMISSION.md`.
 - Live CoinGecko smoke test (`server/scripts/smoke.mjs`) and Vercel production deploy.
 - First preview APK release (`v0.4.0-first-apk`) and final submission (`v1.0.0-submission`).
+
+## [0.2.0-wallet-flow] - 2026-12-10
+
+### Added
+- Connect-and-sign flow (`app/src/core/connectFlow.ts`, `app/src/screens/Connect.tsx`): immediately requests MWA `signMessages` on `/api/seeker/challenge` and verifies via `/api/seeker/verify` after `authorize` succeeds.
+- Non-blocking fallback when server is unreachable or signing fails: displays clear error, **Retry signing**, and **Continue without verification**.
+- Unit tests (`app/tests/connectFlow.test.ts`) covering signature extraction, happy path, unreachable server fallback, retry reuse, and connect rejection.
+
+### Fixed
+- Removed relative `icon: 'favicon.ico'` from MWA `IDENTITY` in `app/src/wallet/mwa.ts` to avoid URI validation issues in mobile wallets.
 
 ## [0.1.0-scaffold] - 2026-12-10
 
