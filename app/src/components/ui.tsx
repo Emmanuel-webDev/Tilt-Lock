@@ -1,8 +1,11 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { color, radius, space, type } from '../theme/tokens';
+
+const COINGECKO_LOGO = require('../../assets/images/coingecko-logo-white.png');
+const COINGECKO_URL = 'https://www.coingecko.com?utm_source=tiltlock&utm_medium=referral';
 
 export function Screen({ children, scroll = true, style }: { children: React.ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle> }) {
   const body = scroll ? (
@@ -57,13 +60,18 @@ export function Banner({ text, tone = 'warn' }: { text: string; tone?: 'warn' | 
   );
 }
 
-/** Required attribution: shown on every screen that renders CoinGecko-derived market data. */
+/** Official CoinGecko attribution (required wording, unmodified white logotype, hyperlink). */
 export function CoinGeckoBadge() {
   return (
-    <View style={s.badge} accessibilityLabel="Powered by CoinGecko API">
-      <View style={s.badgeMark}><Text style={{ color: color.onSignal, fontSize: 10, fontWeight: '800' }}>CG</Text></View>
-      <Small>Powered by CoinGecko API</Small>
-    </View>
+    <Pressable
+      style={({ pressed }) => [s.badge, { opacity: pressed ? 0.75 : 1 }]}
+      onPress={() => void Linking.openURL(COINGECKO_URL)}
+      accessibilityRole="link"
+      accessibilityLabel="Data powered by CoinGecko"
+    >
+      <Small>Data powered by</Small>
+      <Image source={COINGECKO_LOGO} style={s.badgeLogo} resizeMode="contain" accessibilityIgnoresInvertColors />
+    </Pressable>
   );
 }
 
@@ -77,6 +85,6 @@ const s = StyleSheet.create({
   card: { backgroundColor: color.surface, borderRadius: radius.lg, padding: space.md, gap: space.sm, borderWidth: 1, borderColor: color.line },
   stat: { flex: 1, gap: 2 },
   banner: { borderWidth: 1, borderRadius: radius.sm, padding: space.sm },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'center', paddingVertical: space.sm },
-  badgeMark: { width: 20, height: 20, borderRadius: 10, backgroundColor: color.ok, alignItems: 'center', justifyContent: 'center' },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', paddingVertical: space.sm, paddingHorizontal: space.sm },
+  badgeLogo: { width: 79, height: 22 },
 });
