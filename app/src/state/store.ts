@@ -78,7 +78,7 @@ export const useStore = create<State & Actions>()(
       name: 'tiltlock-state-v1',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (s) => { const { hydrated: _h, ...rest } = s; return rest as unknown as State & Actions; },
-      onRehydrateStorage: () => (state) => { if (state) useStore.setState({ hydrated: true }); },
+      onRehydrateStorage: () => () => { useStore.setState({ hydrated: true }); },
     },
   ),
 );
