@@ -31,3 +31,12 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
 - Retried EAS `development` APK build on `feat/template-scaffold`: succeeded (`0d509757-aa46-49a5-85d6-e65205f8e761`).
 - Installed on physical Android device and tested MWA connect + sign message against Fake Wallet / mobile wallet: confirmed `"sign message: Signed a message with 4u8b......NCmN"`.
 - Ready to port TiltLock onto the verified `expo-web3js-minimal` template base.
+
+### Porting & Hackathon Compliance (S2–S7)
+- Ported official `expo-web3js-minimal` template base (`polyfill.js`, `metro.config.js`, Expo SDK 58, React 19.3, RN 0.88.2, assets) into `app/` and aligned packages with `npx expo install --fix` (`expo-doctor`: 20/20, `tsc --noEmit`: 0 errors, `modules/tilt-guard` autolinked cleanly). Tagged `v0.1.0-scaffold`.
+- Fixed Android 14+ foreground service type guard in `GuardService.kt` (`Build.VERSION_CODES.UPSIDE_DOWN_CAKE`).
+- Implemented S3 connect-and-sign flow (`app/src/core/connectFlow.ts`, `app/src/screens/Connect.tsx`, `app/tests/connectFlow.test.ts`) with non-blocking Retry / Continue without verification fallback. Tagged `v0.2.0-wallet-flow`.
+- Implemented S4 empty-wallet Dashboard state ("No trades found for this wallet yet" + "Load sample data") with independent `sampleData` store flag (`app/src/core/sampleState.ts`, `app/tests/sampleState.test.ts`), clear sample banners across Dashboard, Trades, Overlay, and Park. Tagged `v0.3.0-empty-state`.
+- Implemented S5 official CoinGecko attribution (`app/assets/images/coingecko-logo-white.png`, `"Data powered by"` + hyperlink in `CoinGeckoBadge`, rendered on Dashboard, Trades, Park, and Overlay).
+- Added S6 `app/eas.json` (`development`, `preview` APK, `production` profiles).
+- Updated S7 `README.md` with exact required section titles and created `docs/SUBMISSION.md`.
