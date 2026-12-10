@@ -1,7 +1,7 @@
-import { route } from '../../src/http.ts';
-import { HttpError } from '../../src/env.ts';
-import { assertSolanaAddress } from '../../src/validate.ts';
-import { PARK_TARGETS, buildSwap } from '../../src/jupiter.ts';
+import { route } from '../../src/http.js';
+import { HttpError } from '../../src/env.js';
+import { assertSolanaAddress } from '../../src/validate.js';
+import { PARK_TARGETS, buildSwap } from '../../src/jupiter.js';
 
 interface Body { quoteResponse?: { outputMint?: string }; wallet?: string }
 

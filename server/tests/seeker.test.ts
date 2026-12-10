@@ -4,7 +4,7 @@ import nacl from 'tweetnacl';
 import bs58 from 'bs58';
 
 process.env.CHALLENGE_SECRET = 'test-secret';
-const { buildChallenge, verifyChallenge } = await import('../src/seeker.ts');
+const { buildChallenge, verifyChallenge } = await import('../src/seeker.js');
 
 test('challenge round-trips with a valid wallet signature', () => {
   const kp = nacl.sign.keyPair();

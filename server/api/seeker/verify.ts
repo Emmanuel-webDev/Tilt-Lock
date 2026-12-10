@@ -1,7 +1,7 @@
-import { route } from '../../src/http.ts';
-import { HttpError } from '../../src/env.ts';
-import { assertSolanaAddress } from '../../src/validate.ts';
-import { verifyChallenge, walletHoldsSgt } from '../../src/seeker.ts';
+import { route } from '../../src/http.js';
+import { HttpError } from '../../src/env.js';
+import { assertSolanaAddress } from '../../src/validate.js';
+import { verifyChallenge, walletHoldsSgt } from '../../src/seeker.js';
 
 interface Body { wallet?: string; message?: string; proof?: string; signature?: string }
 
