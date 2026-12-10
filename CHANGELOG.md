@@ -5,11 +5,17 @@ All notable milestones and changes to TiltLock will be documented here.
 ## [Unreleased]
 
 ### Still Open
-- Empty-wallet Dashboard state and separate sample-data flag (`v0.3.0-empty-state`).
 - Official CoinGecko attribution badge across Dashboard, Trades, Park, and Overlay.
 - `app/eas.json` preview/production APK profiles, updated `README.md`, and `docs/SUBMISSION.md`.
 - Live CoinGecko smoke test (`server/scripts/smoke.mjs`) and Vercel production deploy.
 - First preview APK release (`v0.4.0-first-apk`) and final submission (`v1.0.0-submission`).
+
+## [0.3.0-empty-state] - 2026-12-10
+
+### Added
+- Empty-wallet Dashboard state ("No trades found for this wallet yet" with "Load sample data" button) while keeping the connected wallet active.
+- Separate `sampleData` store flag (`app/src/core/sampleState.ts`, `app/src/state/store.ts`) independent of `demoMode`, enabling Simulate tilt and clear sample-data banners across Dashboard, Trades, Overlay, and Park.
+- Unit tests (`app/tests/sampleState.test.ts`) covering empty-wallet detection, `sampleData` vs `demoMode` flags, `Simulate tilt` gating, and banner labels.
 
 ## [0.2.0-wallet-flow] - 2026-12-10
 
