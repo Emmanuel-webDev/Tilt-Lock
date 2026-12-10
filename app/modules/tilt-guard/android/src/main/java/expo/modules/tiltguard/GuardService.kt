@@ -169,7 +169,7 @@ class GuardService : Service() {
       .setContentText("Watching your trading apps against your limits")
       .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
       .setOngoing(true).setContentIntent(openAppIntent()).build()
-    val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+    val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
     ServiceCompat.startForeground(this, NOTIF_ID, n, type)
   }
 
