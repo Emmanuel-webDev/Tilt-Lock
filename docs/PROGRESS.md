@@ -26,3 +26,8 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
 - **Setback**: The pre-port EAS build failed with `getaddrinfo ENOTFOUND api.expo.dev` after the laptop slept / lost network connectivity.
 - Renamed branch `master` → `main`, configured repo git email, added `origin` (`https://github.com/Emmanuel-webDev/Tilt-Lock.git`), and added `scripts/check-secrets.sh` + CI secret-scan job.
 - Removed the throwaway nested `.git` in `tiltlock-template/` so template re-scaffolding happens cleanly inside this single repository on branch `feat/template-scaffold`.
+
+### Pre-port template verification (S2)
+- Retried EAS `development` APK build on `feat/template-scaffold`: succeeded (`0d509757-aa46-49a5-85d6-e65205f8e761`).
+- Installed on physical Android device and tested MWA connect + sign message against Fake Wallet / mobile wallet: confirmed `"sign message: Signed a message with 4u8b......NCmN"`.
+- Ready to port TiltLock onto the verified `expo-web3js-minimal` template base.
