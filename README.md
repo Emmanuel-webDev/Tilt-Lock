@@ -1,107 +1,116 @@
 # TiltLock
 
-A circuit-breaker for revenge trading on Solana Seeker. You set limits while calm. When your real onchain losses cross them, TiltLock opens a full-screen warning over your trading app and offers one tap to park your funds in USDC, SOL or SKR.
+A native Android circuit-breaker for revenge trading on Solana Seeker. Set your trading limits while calm; when your real onchain losses cross them, TiltLock displays a full-screen warning over your guarded trading app and lets you park long-tail tokens into USDC, SOL, or SKR in one flow.
 
-Built for the Long Tail hackathon (CoinGecko API x Superteam), Seeker Mobile track.
+Built for the **Long Tail Hackathon** (CoinGecko API x Superteam) — **Seeker Mobile** track.
+
+## Download APK
+
+- **Android APK (GitHub Release):** `TODO — attach preview/release APK at https://github.com/Emmanuel-webDev/Tilt-Lock/releases`
+
+## Demo Video
+
+- **3-minute walkthrough:** `TODO — add demo video link (max 3 minutes)`
+
+## Screenshots
+
+- `TODO 1: Connect & Sign (Mobile Wallet Adapter + Fake Wallet)`
+- `TODO 2: Dashboard (TiltDial, 24h loss, losing streak, swaps/hr, CoinGecko attribution)`
+- `TODO 3: Full-screen Tilt Overlay over guarded trading app`
+- `TODO 4: Park Funds flow (USDC / SOL / SKR via Jupiter)`
+
+## Built from the official Solana Mobile template, and what we added
+
+TiltLock starts from the official Solana Mobile Expo template (`solana-mobile/templates`, `mobile/expo-web3js-minimal`), preserving its Expo SDK 58 configuration, `react-native-quick-crypto` / `react-native-quick-base64` / `react-native-get-random-values` polyfills (`app/polyfill.js`), per-project Metro cache (`app/metro.config.js`), and Android MWA foundation. We verified MWA connect + sign on a physical Android device on the unmodified template before porting.
+
+Built on top of the template:
+- **Native Android Guard Module (`app/modules/tilt-guard/`):** Kotlin foreground service (`GuardService.kt`) polling `UsageStatsManager` every 1.5s, fetching tilt status natively every 60s, launching `tiltlock://overlay` via `SYSTEM_ALERT_WINDOW`, and restarting on device boot (`BootReceiver.kt`).
+- **Pure Client Core Logic (`app/src/core/`):** Tilt pressure evaluator (`tilt.ts`, mirrored in `TiltEvaluator.kt`), 24-hour cooling-off delay for loosening limits (`limits.ts`), connect-and-sign orchestration with non-blocking fallback (`connectFlow.ts`), and empty-wallet / independent sample-data state (`sampleState.ts`).
+- **End-to-End Mobile UI (`app/src/screens/`):** Connect & sign, Permissions, Watched Apps picker, Limits, Dashboard (with empty-wallet state + "Load sample data" + "Simulate tilt"), Trades, Full-screen Overlay (Park / Lockout / 30s + typed-phrase Override), Park, and Settings.
+- **Stateless Vercel API Proxy (`server/`):** Keeps `COINGECKO_API_KEY` off the APK, computes realized PnL / losing streak / swaps-per-hour (`server/src/metrics.ts`), proxies allow-listed Jupiter quotes & swaps, and verifies Seeker Genesis Token ownership.
+
+## How Coingecko API is used
+
+All CoinGecko Pro API requests run in `server/` (`server/src/coingecko.ts`), so the API key never ships in the APK or repository.
+
+| CoinGecko Endpoint | Purpose | Called From |
+|---|---|---|
+| `GET /onchain/networks/solana/wallets/{address}/trades` | Fetches 7-day swap history for realized 24h loss, losing streak, and swaps/hour | `server/src/coingecko.ts` (`fetchWalletTrades`) → `server/src/tilt.ts` → `server/api/tilt/status.ts`, `server/api/tilt/trades.ts` |
+| `GET /onchain/wallets/{address}/pnl?networks=solana` | Fetches all-time average buy prices to seed cost basis for tokens bought before the 7-day window | `server/src/coingecko.ts` (`fetchWalletPnlTokens`) → `server/src/tilt.ts` → `server/api/tilt/status.ts`, `server/api/tilt/trades.ts` |
+| `GET /onchain/wallets/{address}/balances?networks=solana` | Fetches wallet token balances and pool liquidity (`total_reserve_in_usd`) to filter exitable holdings for Park | `server/src/coingecko.ts` (`fetchHoldings`) → `server/api/wallet/holdings.ts` |
+| `GET /onchain/networks/solana/tokens/{mint}/info` | Fetches onchain token metadata | `server/src/coingecko.ts` (`fetchTokenInfo`) → `server/api/token/info.ts` |
+
+- **Loss calculation (`server/src/metrics.ts`):** SOL and stablecoins are treated as cash; sells without a known cost basis are flagged as unpriced and never falsely trip the guard.
+- **Attribution (`app/src/components/ui.tsx`):** `CoinGeckoBadge` renders `"Data powered by"` next to the official white CoinGecko logotype (`app/assets/images/coingecko-logo-white.png`) linked to `https://www.coingecko.com`, displayed on every market-data screen (`Dashboard.tsx`, `Trades.tsx`, `Park.tsx`, `Overlay.tsx`).
+
+## How Solana Mobile is used
+
+- **Mobile Wallet Adapter `authorize` & `signMessages` (`app/src/wallet/mwa.ts`, `app/src/core/connectFlow.ts`, `app/src/screens/Connect.tsx`):** Authorizes the user's wallet (Seed Vault, Phantom, or Fake Wallet) and immediately requests an ed25519 signature over a server-issued challenge. If the server is unreachable, the user can retry or continue without Seeker verification.
+- **Mobile Wallet Adapter `signAndSendTransactions` (`app/src/wallet/mwa.ts`, `app/src/screens/Park.tsx`):** Deserializes unsigned Jupiter `VersionedTransaction` payloads and hands them to the wallet for user approval during Park.
+- **Jupiter Swap Routing (`server/src/jupiter.ts`, `server/api/swap/quote.ts`, `server/api/swap/build.ts`):** Proxies quotes and unsigned swap transactions via `https://lite-api.jup.ag/swap/v1`, strictly allow-listing output mints to USDC, WSOL, and SKR.
+- **Seeker Genesis Token Verification (`server/src/seeker.ts`, `server/api/seeker/challenge.ts`, `server/api/seeker/verify.ts`):** Issues HMAC-signed challenges, verifies ed25519 signatures with `tweetnacl`, and checks SGT ownership onchain via `@solana-mobile/skr-genesis-token` + `@solana/kit`. SGT holders unlock unlimited guarded apps (free tier: 2).
+- **SKR Park Target (`server/src/jupiter.ts`, `app/src/config.ts`):** Supports `SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3` alongside USDC and SOL as a one-tap park target.
 
 ## Repository layout
 
+```text
+app/        Expo (React Native + TypeScript) Android app + Kotlin TiltGuard native module
+server/     Stateless Vercel API proxy (CoinGecko, Jupiter, Seeker SGT verification)
+scripts/    Repository safety scripts (check-secrets.sh)
+docs/       Architecture notes, dated progress log, and submission checklist
 ```
-app/       Expo (React Native, TypeScript) Android app + native TiltGuard module (Kotlin)
-server/    Stateless Vercel API proxy: CoinGecko, Jupiter, Seeker verification
-docs/      Architecture notes and the release checklist
-```
 
-## How CoinGecko API is used
+## Setup
 
-All calls are made by `server/`, so the API key never reaches the APK or the repo.
-
-| Endpoint | Used for |
-|---|---|
-| `GET /onchain/networks/solana/wallets/{address}/trades` | Every swap in the last 7 days. Drives realized loss, losing streak and swaps per hour. |
-| `GET /onchain/wallets/{address}/pnl?networks=solana` | Average buy price per token. Seeds the cost basis for tokens bought before the 7-day window. PnL is all-time only, so it cannot give a 24-hour figure on its own. |
-| `GET /onchain/wallets/{address}/balances?networks=solana` | What can be parked, with `total_reserve_in_usd` pool liquidity per holding. |
-| `GET /onchain/networks/solana/tokens/{mint}/info` | Token details. |
-
-Loss maths lives in `server/src/metrics.ts` (pure, unit-tested). SOL and stablecoins are treated as cash, so swapping them is not a trading result. A sale with no known cost basis is reported as "unpriced" and never trips the guard.
-
-The app shows a "Powered by CoinGecko API" badge on every screen that renders market data. Replace the text mark in `app/src/components/ui.tsx` (`CoinGeckoBadge`) with the official logo asset from CoinGecko's brand guidelines before you submit.
-
-## How Solana is used
-
-- **Mobile Wallet Adapter**: authorize, `signMessages` (Seeker verification) and `signAndSendTransactions` (the park swap). On a Seeker this goes through Seed Vault.
-- **Jupiter**: quotes and unsigned swap transactions, proxied by the server. Output tokens are allow-listed (USDC, SOL, SKR).
-- **Seeker Genesis Token**: the server issues a short-lived challenge, the wallet signs it, the server verifies the signature and then checks the SGT onchain with `@solana-mobile/skr-genesis-token`. SGT holders guard unlimited apps (free plan: 2).
-- **SKR** (`SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3`) is a supported park target.
-
-## Run it
+Copy the committed `.env.example` templates (which contain blank values only; real `.env` files are gitignored).
 
 ### 1. Server
 
 ```bash
 cd server
-cp .env.example .env        # fill in COINGECKO_API_KEY, CHALLENGE_SECRET, SOLANA_RPC_URL
+cp .env.example .env   # Fill in COINGECKO_API_KEY, CHALLENGE_SECRET, SOLANA_RPC_URL
 npm install
 npm test
-COINGECKO_API_KEY=... npm run smoke -- <a-solana-wallet>   # checks the live response shapes
-npx vercel deploy           # set the same variables in the Vercel project
+npm run typecheck
+COINGECKO_API_KEY=... npm run smoke -- <solana-wallet-address>
+npx vercel deploy --prod
 ```
 
-### 2. App
+### 2. App (EAS Cloud Build)
+
+TiltGuard is a custom Kotlin native module and MWA requires a native Android build (Expo Go is not supported).
 
 ```bash
 cd app
-cp .env.example .env        # EXPO_PUBLIC_API_BASE_URL=https://<your-vercel-app>
+cp .env.example .env   # Set EXPO_PUBLIC_API_BASE_URL=https://<your-vercel-app>
 npm install
-npx expo install --fix      # aligns Expo package versions with the installed SDK
 npm test
-npx expo prebuild --platform android
-npx expo run:android --variant release    # or build with EAS
+npm run typecheck
+npx expo-doctor
+npx expo prebuild --platform android --no-install
 ```
 
-TiltGuard is a native module, so Expo Go cannot run it. Use a development build or the release APK. Without it the app still launches in a reduced mode and says so.
+Build installable APKs with EAS (`app/eas.json`):
 
-## How the guard works
+```bash
+cd app
+eas build --platform android --profile development   # Dev client APK (live JS reload over Metro)
+eas build --platform android --profile preview       # Standalone preview APK
+eas build --platform android --profile production    # Production release APK
+```
 
-1. `GuardService` (foreground service) checks the front app every 1.5 seconds with `UsageStatsManager`.
-2. It polls `/api/tilt/status` every 60 seconds itself, so it works when the JS runtime is not running.
-3. If a guarded app opens while the state is tripped (or the user is locked out), it opens `tiltlock://overlay` on top of it. This relies on the "display over other apps" permission.
-4. The overlay offers Park, Lock out until 08:00, or Continue anyway (30 second wait plus a typed phrase, logged to history).
+### 3. Secret scan
 
-Limits, guarded apps and usage never leave the device. The server only sees the public wallet address. Raising a limit takes 24 hours to apply (`app/src/core/limits.ts`).
+Run before every commit (also enforced in `.github/workflows/ci.yml`):
 
-The overlay is a speed bump the user chose. It is not a hard block, and the app says so.
+```bash
+bash scripts/check-secrets.sh
+```
 
-## Demo mode
+## Known limitations & unverified items
 
-"Try demo mode" on the first screen loads clearly labelled sample trades and a "Simulate tilt" button, so a judge with an empty wallet or an emulator sees the full flow. Settings has a Seeker perks preview switch for devices without an SGT.
-
-## Before you submit: things I could not test
-
-This code was written without a device, an Android SDK or network access. Unit tests cover the loss maths, tilt evaluation and limits logic. Everything below still needs a real run.
-
-- [ ] Build the APK and install it on a physical phone. `npm install`, `expo install --fix` and the Gradle build have not been run.
-- [ ] Overlay appears on top of Phantom or Telegram from the background (Android 10+ needs the overlay permission for this). This is the go or no-go test.
-- [ ] `npm run smoke` against a real Solana wallet. In particular confirm the balances field names that `normalizeHolding` expects (`address`, `decimals`, an amount field, `value_usd`, `total_reserve_in_usd`).
-- [ ] `server/tests/seeker.test.ts` passes after `npm install`.
-- [ ] The call shape of `hasSeekerGenesisToken` in `server/src/seeker.ts` matches the installed package version.
-- [ ] Jupiter base URL and API key requirements (`JUPITER_BASE_URL`, `JUPITER_API_KEY`).
-- [ ] Swap and sign on mainnet with a small amount using a real wallet or Fake Wallet.
-- [ ] Confirm the SKR token's decimals (`app/src/config.ts`) and the package names of your guarded apps (the app reads installed apps from the device).
-- [ ] Check dApp Store policy on usage-access and overlay permissions before listing.
-- [ ] Add an app icon, splash and screenshots.
-
-## Submission checklist
-
-- Release APK installs on a clean phone and connect plus sign works first try.
-- Public repo with this README and `.env.example` files, no secrets committed.
-- Demo video under 3 minutes (script in `docs/ARCHITECTURE.md`).
-- Post on X tagging @coingecko_api and @superteam.
-- Deadline: Dec 15, 23:59 UTC.
-
-## Scaling notes
-
-- Server is stateless. Replace `server/src/cache.ts` and the rate limiter in `server/src/http.ts` with Redis (for example Upstash) to share state across instances.
-- Add FCM push so alerts reach users when the device service is killed.
-- Add scheduled lockouts (for example 23:00 to 07:00) and tokenized-gold park targets via CoinGecko's RWA endpoints.
-- Add dead-token pattern flags using token info and pool liquidity event data.
+- [ ] **Live CoinGecko smoke test:** `server/scripts/smoke.mjs` has not yet been run against a live Pro API key to confirm exact `/balances` field names.
+- [ ] **Vercel production deploy:** Server endpoints have passed unit tests and typecheck locally, but live Vercel deployment is pending `COINGECKO_API_KEY` and `SOLANA_RPC_URL`.
+- [ ] **Preview APK device walkthrough:** Unmodified template MWA connect + sign is verified on physical Android hardware; full TiltLock preview APK (Kotlin `GuardService` + `SYSTEM_ALERT_WINDOW` overlay over a guarded app, reboot persistence, and real mainnet micro-swap) still needs to be built and tested on-device.
+- [ ] **SKR decimals & app assets:** Confirm SKR token decimals in `app/src/config.ts` on mainnet and replace template placeholder icon/splash with final TiltLock artwork.
+- [ ] **Solana dApp Store policy:** Review `PACKAGE_USAGE_STATS` and `SYSTEM_ALERT_WINDOW` permission disclosures before dApp Store listing.
