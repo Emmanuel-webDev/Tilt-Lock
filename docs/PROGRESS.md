@@ -58,3 +58,11 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
 - **Fix**: Removed `app/babel.config.js` and verified `npx expo export --platform android` produces the full 1,278-module Hermes `.hbc` bundle (including `coingecko-logo-white.png`) cleanly.
 - Second EAS `preview` build (`920b8560-1c15-4ed0-8c11-4534cb9f8f45`) compiled and finished cleanly (including `modules/tilt-guard`), **but failed to open on-device**.
 - **Next**: Hardened startup hydration (`onRehydrateStorage` always sets `hydrated: true`) and guarded `globalThis.Buffer` assignment; switching to an EAS `development` client APK so Metro surfaces exact runtime errors and allows instant JS reload until all flows pass.
+
+## 2026-12-11
+
+### Root cause of APK crash-on-launch found via dev client
+- Installed EAS `development` client APK (`cc54abd0-c8a2-4b9d-b419-33d5901d5fd1`) and connected to Metro; surfaced exact native stack trace:
+  `UnsupportedOperationException: This function has a reified type parameter and thus can only be inlined at compilation time, not called directly` at `TiltGuardModule.definition(TiltGuardModule.kt)`.
+- **Root cause**: `app/modules/tilt-guard/android/build.gradle` used the legacy `apply from: ExpoModulesCorePlugin.gradle` DSL instead of Expo SDK 58's `plugins { id 'expo-module-gradle-plugin' }`, so Kotlin compiled `ModuleDefinition` without the Expo Kotlin compiler plugin.
+- **Fix**: Migrated `app/modules/tilt-guard/android/build.gradle` to `id 'expo-module-gradle-plugin'` with `expoModule { canBePublished false }`.
