@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavigationContainer, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import type { LinkingOptions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Connect from '../screens/Connect';
@@ -23,7 +23,17 @@ const linking: LinkingOptions<RootStackParamList> = {
   config: { screens: { Overlay: 'overlay' } },
 };
 
-const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: color.bg, card: color.bg, text: color.text, primary: color.accent, border: color.line } };
+const theme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: color.bg,
+    card: color.surface,
+    text: color.text,
+    primary: color.accent,
+    border: color.line,
+  },
+};
 
 export function RootNavigator() {
   const signedIn = useStore((s) => s.demoMode || !!s.wallet);
