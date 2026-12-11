@@ -12,7 +12,6 @@ const config: ExpoConfig = {
   backgroundColor: '#F5F4F0',
   android: {
     package: 'app.tiltlock',
-    versionCode: 1,
     predictiveBackGestureEnabled: false,
     adaptiveIcon: {
       backgroundColor: '#0D0F14',
@@ -44,6 +43,7 @@ const config: ExpoConfig = {
     ],
     'expo-status-bar',
     'expo-web-browser',
+    './plugins/withCompactAndroidBuild',
   ],
   extra: {
     apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? '',
