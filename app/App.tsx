@@ -24,7 +24,7 @@ export default function App() {
   if (!hydrated) return <View style={{ flex: 1, backgroundColor: color.bg }} />;
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <RootNavigator />
     </SafeAreaProvider>
   );
