@@ -4,10 +4,10 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TiltGuard } from '../../modules/tilt-guard';
 import { api } from '../api/client';
 import type { Holding, SwapQuote } from '../api/client';
-import { Banner, Button, Card, CoinGeckoBadge, H1, P, Screen, Small, usd } from '../components/ui';
+import { Banner, Button, Card, CoinGeckoBadge, H1, LivePulse, P, ScanningCard, Screen, Small, usd } from '../components/ui';
 import { PARK_TARGETS } from '../config';
-import { nextMorning } from '../core/time';
 import { shouldUseSampleData } from '../core/sampleState';
+import { nextMorning } from '../core/time';
 import { demoHoldings } from '../demo/sample';
 import type { RootStackParamList } from '../navigation/types';
 import { syncGuard } from '../state/guardSync';
@@ -39,7 +39,6 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
     })();
   }, [usingSample, wallet]);
 
-  // Live quotes for the selection. Sample/demo mode skips the router.
   useEffect(() => {
     if (usingSample) return;
     let cancelled = false;
@@ -54,6 +53,8 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
     });
     return () => { cancelled = true; };
   }, [picked, target, holdings, usingSample]);
+
+  const quoting = !usingSample && picked.some((m) => quotes[m] === undefined);
 
   const totalOut = useMemo(() => {
     let sum = 0;
@@ -89,41 +90,80 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
   return (
     <Screen>
       <H1>Park your funds</H1>
-      <P>Swap your long-tail tokens into one safer asset. You sign every swap in your wallet.</P>
-      {usingSample && <Banner text={demoMode ? 'Demo mode: sample holdings, no transaction will be sent.' : 'Sample data loaded: sample holdings, no transaction will be sent.'} />}
+      <P>Swap long-tail tokens into one safer asset via Jupiter. You review and sign every swap in your wallet.</P>
+      {usingSample && (
+        <Banner text={demoMode ? 'Demo mode: sample holdings, no transaction will be sent.' : 'Sample data loaded: sample holdings, no transaction will be sent.'} />
+      )}
       {error && <Banner tone="trip" text={error} />}
 
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {PARK_TARGETS.map((t) => (
-          <Pressable key={t.mint} onPress={() => setTarget(t)} accessibilityRole="button" accessibilityState={{ selected: t.mint === target.mint }}
-            style={{ flex: 1, padding: 12, borderRadius: radius.md, alignItems: 'center', backgroundColor: t.mint === target.mint ? color.accent : color.raised }}>
-            <Text style={{ color: t.mint === target.mint ? color.onSignal : color.text, fontWeight: '700' }}>{t.symbol}</Text>
-          </Pressable>
-        ))}
+      <View style={{ flexDirection: 'row', gap: 6, backgroundColor: color.raised, padding: 4, borderRadius: radius.md, borderWidth: 1, borderColor: color.line }}>
+        {PARK_TARGETS.map((t) => {
+          const active = t.mint === target.mint;
+          return (
+            <Pressable
+              key={t.mint}
+              onPress={() => setTarget(t)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              style={{
+                flex: 1,
+                paddingVertical: 10,
+                borderRadius: radius.sm,
+                alignItems: 'center',
+                backgroundColor: active ? color.accent : 'transparent',
+              }}
+            >
+              <Text style={{ color: active ? color.onSignal : color.text, fontWeight: '600', fontSize: 14 }}>{t.symbol}</Text>
+            </Pressable>
+          );
+        })}
       </View>
 
-      {loading && <P>Loading your holdings…</P>}
-      {!loading && holdings.length === 0 && <P>No long-tail holdings found to park.</P>}
+      {loading && <ScanningCard label="Scanning token holdings…" sublabel="Checking balances and pool liquidity via CoinGecko" />}
+      {!loading && holdings.length === 0 && (
+        <Card><P>No long-tail holdings found to park.</P></Card>
+      )}
       {holdings.map((h) => {
         const on = picked.includes(h.address);
         return (
-          <Pressable key={h.address} disabled={!h.exitable} accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: !h.exitable }}
-            onPress={() => setPicked(on ? picked.filter((p) => p !== h.address) : [...picked, h.address])}>
-            <Card style={{ opacity: h.exitable ? 1 : 0.55, borderColor: on ? color.accent : color.line }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Pressable
+            key={h.address}
+            disabled={!h.exitable}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: on, disabled: !h.exitable }}
+            onPress={() => setPicked(on ? picked.filter((p) => p !== h.address) : [...picked, h.address])}
+          >
+            <Card style={{ opacity: h.exitable ? 1 : 0.55, borderColor: on ? color.okBorder : color.line, backgroundColor: on ? color.okSoft : color.surface }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>{h.symbol || h.address.slice(0, 4)}</Text>
-                <Text style={{ color: color.text }}>{usd(h.valueUsd)}</Text>
+                <Text style={{ color: color.text, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{usd(h.valueUsd)}</Text>
               </View>
               {h.exitable
                 ? <Small>Pool liquidity {h.liquidityUsd !== null ? usd(h.liquidityUsd) : 'unknown'}</Small>
-                : <Small style={{ color: color.warn }}>Too thin to exit safely. The pool is too small for this position.</Small>}
-              {on && !usingSample && quotes[h.address] === 'error' && <Small style={{ color: color.trip }}>No route found for this token.</Small>}
+                : <Small style={{ color: color.warnInk }}>Too thin to exit safely. Pool liquidity is too small for this position.</Small>}
+              {on && !usingSample && quotes[h.address] === 'error' && <Small style={{ color: color.tripInk }}>No Jupiter route found for this token.</Small>}
             </Card>
           </Pressable>
         );
       })}
 
-      {!usingSample && picked.length > 0 && <P>Estimated you receive about {totalOut.toLocaleString('en-US', { maximumFractionDigits: 4 })} {target.symbol}. Final amount can differ with price movement.</P>}
+      {quoting && (
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <LivePulse tone={color.ok} size={8} />
+          <Small style={{ color: color.text, fontWeight: '600' }}>Fetching live Jupiter routes…</Small>
+        </Card>
+      )}
+
+      {!usingSample && !quoting && picked.length > 0 && (
+        <Card>
+          <Small>Estimated receive</Small>
+          <Text style={{ color: color.text, fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+            ~{totalOut.toLocaleString('en-US', { maximumFractionDigits: 4 })} {target.symbol}
+          </Text>
+          <Small>Final amount can differ with price movement.</Small>
+        </Card>
+      )}
+
       <Button label={`Park into ${target.symbol}`} onPress={park} loading={busy} disabled={!ready} />
       <Button label="Not now" kind="quiet" onPress={() => navigation.goBack()} />
       <CoinGeckoBadge />

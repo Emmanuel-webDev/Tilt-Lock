@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Banner, Button, Card, H1, P, Screen, Small } from '../components/ui';
+import { TiltGuard } from '../../modules/tilt-guard';
+import { Banner, Button, Card, H1, LivePulse, P, Screen, Small, Tag } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
 import { effectiveSeeker, useStore } from '../state/store';
-import { verifySeeker } from '../wallet/mwa';
 import { color } from '../theme/tokens';
-import { TiltGuard } from '../../modules/tilt-guard';
+import { verifySeeker } from '../wallet/mwa';
 
 export default function Settings({ navigation }: NativeStackScreenProps<RootStackParamList, 'Settings'>) {
   const s = useStore();
@@ -30,37 +30,56 @@ export default function Settings({ navigation }: NativeStackScreenProps<RootStac
   return (
     <Screen>
       <H1>Settings</H1>
-      <Card>
-        <Small>Wallet</Small>
-        <Text style={{ color: color.text }} selectable>{s.demoMode ? 'Demo mode' : s.wallet ?? 'Not connected'}</Text>
-        <Small>Guard: {status.running ? 'running' : 'stopped'}{status.error ? ` · last error: ${status.error}` : ''}</Small>
-      </Card>
-      <Button label="Guarded apps" kind="secondary" onPress={() => navigation.navigate('WatchedApps')} />
-      <Button label="Limits" kind="secondary" onPress={() => navigation.navigate('Limits')} />
 
       <Card>
-        <H1 style={{ fontSize: 18 }}>Seeker perks</H1>
-        <P>Seeker Genesis Token holders guard unlimited apps. {seeker ? 'Active.' : 'Not active.'}</P>
-        <Button label="Verify Seeker Genesis Token" kind="secondary" onPress={verify} loading={busy} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Small style={{ flex: 1 }}>Preview Seeker perks (for emulators and demos)</Small>
+          <Small>Wallet</Small>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            {status.running && <LivePulse tone={color.ok} size={7} />}
+            <Tag label={status.running ? 'Guard running' : 'Guard stopped'} tone={status.running ? 'ok' : 'warn'} />
+          </View>
+        </View>
+        <Text style={{ color: color.text, fontWeight: '600', fontSize: 14 }} selectable>
+          {s.demoMode ? 'Demo mode (no wallet connected)' : s.wallet ?? 'Not connected'}
+        </Text>
+        {status.error ? <Small style={{ color: color.tripInk }}>Last guard error: {status.error}</Small> : null}
+      </Card>
+
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Button label="Guarded apps" kind="secondary" onPress={() => navigation.navigate('WatchedApps')} style={{ flex: 1 }} />
+        <Button label="Limits" kind="secondary" onPress={() => navigation.navigate('Limits')} style={{ flex: 1 }} />
+      </View>
+
+      <Card>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>Seeker perks</Text>
+          <Tag label={seeker ? 'Active' : 'Free plan'} tone={seeker ? 'ok' : 'neutral'} />
+        </View>
+        <P>Seeker Genesis Token holders guard unlimited apps.</P>
+        <Button label="Verify Seeker Genesis Token" kind="secondary" onPress={verify} loading={busy} />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <Small style={{ flex: 1 }}>Preview Seeker perks for demos and testing</Small>
           <Switch value={s.sgtPreview} onValueChange={s.setSgtPreview} />
         </View>
         {msg && <Banner text={msg} />}
       </Card>
 
       <Card>
-        <H1 style={{ fontSize: 18 }}>History</H1>
+        <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>History</Text>
         {s.events.length === 0 && <Small>No events yet.</Small>}
         {s.events.slice(0, 10).map((e) => (
-          <Small key={e.id}>{new Date(e.ts).toLocaleString()} · {e.detail}</Small>
+          <View key={e.id} style={{ gap: 2 }}>
+            <Small style={{ color: color.text }}>{e.detail}</Small>
+            <Small>{new Date(e.ts).toLocaleString()}</Small>
+          </View>
         ))}
       </Card>
 
       <Card>
-        <H1 style={{ fontSize: 18 }}>Privacy</H1>
+        <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>Privacy</Text>
         <Small>Your limits, guarded apps and app usage stay on this device. The server only receives your public wallet address to read your trades. TiltLock never has your keys.</Small>
       </Card>
+
       <Button label="Disconnect and reset" kind="danger" onPress={() => { TiltGuard.stopGuard(); s.disconnect(); }} />
     </Screen>
   );

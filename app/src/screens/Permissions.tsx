@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppState, PermissionsAndroid, Platform, View } from 'react-native';
+import { AppState, PermissionsAndroid, Platform, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TiltGuard, tiltGuardAvailable } from '../../modules/tilt-guard';
-import { Banner, Button, Card, H1, P, Screen, Small } from '../components/ui';
+import { Banner, Button, Card, H1, P, Screen, Small, Tag } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
 import { color } from '../theme/tokens';
 
@@ -34,10 +34,15 @@ export default function Permissions({ navigation }: NativeStackScreenProps<RootS
   const rows: { key: keyof Status; title: string; why: string; action: () => void }[] = [
     { key: 'usage', title: 'Usage access', why: 'Lets TiltLock see which app is open. This stays on your device.', action: () => TiltGuard.openSettings('usage') },
     { key: 'overlay', title: 'Display over other apps', why: 'Lets TiltLock show your limit warning on top of a trading app.', action: () => TiltGuard.openSettings('overlay') },
-    { key: 'notifications', title: 'Notifications', why: 'Warns you when you are close to a limit.', action: () => {
-      if (Platform.OS === 'android' && Platform.Version >= 33) void PermissionsAndroid.request('android.permission.POST_NOTIFICATIONS' as never).then(check);
-      else TiltGuard.openSettings('notifications');
-    } },
+    {
+      key: 'notifications',
+      title: 'Notifications',
+      why: 'Warns you when you are close to a limit.',
+      action: () => {
+        if (Platform.OS === 'android' && Platform.Version >= 33) void PermissionsAndroid.request('android.permission.POST_NOTIFICATIONS' as never).then(check);
+        else TiltGuard.openSettings('notifications');
+      },
+    },
     { key: 'battery', title: 'Keep running in background', why: 'Stops Android from stopping the guard overnight.', action: () => TiltGuard.openSettings('battery') },
   ];
 
@@ -45,14 +50,15 @@ export default function Permissions({ navigation }: NativeStackScreenProps<RootS
 
   return (
     <Screen>
+      <Small>Step 1 of 3</Small>
       <H1>Allow the guard to work</H1>
-      <P>Four permissions. Each opens Android settings, then bring you back here.</P>
-      {!tiltGuardAvailable && <Banner text="The guard module is not available in this build (Expo Go or an emulator without the dev build). You can still explore the app." />}
+      <P>Four Android permissions. Each opens system settings and returns you here.</P>
+      {!tiltGuardAvailable && <Banner text="The guard module is not available in this build. You can still explore the app." />}
       {rows.map((r) => (
         <Card key={r.key}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <H1 style={{ fontSize: 18 }}>{r.title}</H1>
-            <Small style={{ color: st[r.key] ? color.ok : color.warn }}>{st[r.key] ? 'Allowed' : 'Needed'}</Small>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <Text style={{ color: color.text, fontSize: 17, fontWeight: '600', flex: 1 }}>{r.title}</Text>
+            <Tag label={st[r.key] ? 'Allowed' : 'Needed'} tone={st[r.key] ? 'ok' : 'warn'} />
           </View>
           <Small>{r.why}</Small>
           {!st[r.key] && <Button label="Open settings" kind="secondary" onPress={r.action} />}

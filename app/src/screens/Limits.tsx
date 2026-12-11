@@ -38,16 +38,17 @@ export default function LimitsScreen({ navigation, route }: NativeStackScreenPro
 
   return (
     <Screen>
+      <Small>{onboarding ? 'Step 3 of 3' : 'Limits'}</Small>
       <H1>Set your limits while calm</H1>
-      <P>Lower limits apply right away. Raising a limit takes 24 hours to apply, so tilted you cannot overrule sober you.</P>
+      <P>Tighter limits apply right away. Raising a limit waits 24 hours so tilted you cannot overrule calm you.</P>
       {pending && <Banner text={`A looser limit is waiting. It applies ${new Date(pending.effectiveAt).toLocaleString()}.`} />}
       {ROWS.map((r) => (
         <Card key={r.key}>
           <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>{r.title}</Text>
           <Small>{r.hint}</Small>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
             <Stepper label={`Lower ${r.title}`} text="−" onPress={() => bump(r.key, -1, r.step, r.min, r.max)} />
-            <Text style={{ color: color.text, fontSize: 26, fontWeight: '700' }}>{r.fmt(draft[r.key])}</Text>
+            <Text style={{ color: color.text, fontSize: 26, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{r.fmt(draft[r.key])}</Text>
             <Stepper label={`Raise ${r.title}`} text="+" onPress={() => bump(r.key, 1, r.step, r.min, r.max)} />
           </View>
         </Card>
@@ -60,9 +61,23 @@ export default function LimitsScreen({ navigation, route }: NativeStackScreenPro
 
 function Stepper({ text, onPress, label }: { text: string; onPress: () => void; label: string }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-      style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: color.raised, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: color.text, fontSize: 26 }}>{text}</Text>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => ({
+        width: 48,
+        height: 48,
+        borderRadius: radius.md,
+        backgroundColor: color.raised,
+        borderWidth: 1,
+        borderColor: color.line,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Text style={{ color: color.text, fontSize: 24, fontWeight: '600' }}>{text}</Text>
     </Pressable>
   );
 }
