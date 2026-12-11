@@ -120,7 +120,7 @@ class GuardService : Service() {
       setPackage(packageName)
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
     }
-    startActivity(intent)
+    runCatching { startActivity(intent) }
   }
 
   // ---- metrics ----
@@ -187,6 +187,7 @@ class GuardService : Service() {
 
   private fun openAppIntent(): PendingIntent {
     val i = packageManager.getLaunchIntentForPackage(packageName)
+      ?: Intent(Intent.ACTION_VIEW, Uri.parse("tiltlock://")).setPackage(packageName)
     return PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
