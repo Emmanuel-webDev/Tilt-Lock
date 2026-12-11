@@ -34,7 +34,12 @@ class TiltGuardModule : Module() {
         else -> return@Function
       }
       intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      ctx.startActivity(intent)
+      try {
+        ctx.startActivity(intent)
+      } catch (_: Throwable) {
+        val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { ctx.startActivity(fallback) }
+      }
     }
 
     AsyncFunction("getInstalledApps") { promise: Promise ->
@@ -57,7 +62,9 @@ class TiltGuardModule : Module() {
     Function("startGuard") { configJson: String ->
       GuardPrefs.saveConfig(ctx, configJson)
       val i = Intent(ctx, GuardService::class.java)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i) else ctx.startService(i)
+      runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i) else ctx.startService(i)
+      }
     }
 
     // Config changes are picked up on the service's next tick; no restart needed.
@@ -71,9 +78,11 @@ class TiltGuardModule : Module() {
     Function("getGuardStatus") { GuardPrefs.status(ctx) }
 
     Function("goHome") {
-      ctx.startActivity(
-        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-      )
+      runCatching {
+        ctx.startActivity(
+          Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+      }
     }
   }
 }
