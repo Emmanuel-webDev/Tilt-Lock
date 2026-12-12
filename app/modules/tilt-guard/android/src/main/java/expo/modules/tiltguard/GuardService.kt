@@ -11,32 +11,48 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
+import android.os.Looper
 import android.os.Process
+import android.provider.Settings
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Calendar
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
 /**
  * Foreground service. Every ~1.5s it checks which app is in front. When a watched app comes
- * forward while the user is tripped (or locked out) it opens TiltLock's overlay route on top of it.
- * It fetches tilt metrics itself, so it keeps working when the JS runtime is not running.
+ * forward while the user is tripped (or locked out), it renders a native SYSTEM_ALERT_WINDOW
+ * overlay directly on top of the guarded app (working even when Android 14/15 or OEM ROMs
+ * restrict background startActivity), with direct actions to open TiltLock, lock out, or go home.
  */
 class GuardService : Service() {
   private var thread: HandlerThread? = null
   private var handler: Handler? = null
   private var poller: ScheduledExecutorService? = null
+  private val mainHandler = Handler(Looper.getMainLooper())
 
+  @Volatile private var overlayView: View? = null
   @Volatile private var lastPkg: String? = null
   @Volatile private var level: String = "unknown"
   @Volatile private var lastFetchAt: Long = 0
@@ -70,6 +86,7 @@ class GuardService : Service() {
     thread?.quitSafely()
     poller?.shutdownNow()
     thread = null; handler = null; poller = null
+    dismissOverlay()
     publishStatus(running = false)
     super.onDestroy()
   }
@@ -80,16 +97,21 @@ class GuardService : Service() {
     val cfg = GuardPrefs.config(this) ?: return
     if (!cfg.optBoolean("enabled", false)) { stopSelf(); return }
     val pkg = foregroundPackage() ?: return
-    if (pkg == lastPkg) return
+
+    // If user left a watched app, clear lastPkg so re-entering it triggers again.
+    if (pkg == packageName || !isWatched(cfg, pkg)) {
+      lastPkg = pkg
+      return
+    }
+    if (pkg == lastPkg && overlayView != null) return
     lastPkg = pkg
-    if (pkg == packageName || !isWatched(cfg, pkg)) return
 
     val now = System.currentTimeMillis()
     if (now < cfg.optLong("overrideUntil", 0)) return
 
     val forced = cfg.optBoolean("forceTripped", false) || now < cfg.optLong("lockoutUntil", 0)
     if (!forced && now - lastFetchAt > STALE_MS) refreshMetrics(timeoutMs = 4_000)
-    if (forced || level == "tripped") launchOverlay(pkg)
+    if (forced || level == "tripped") showOverlay(pkg, cfg)
   }
 
   private fun isWatched(cfg: JSONObject, pkg: String): Boolean {
@@ -101,7 +123,7 @@ class GuardService : Service() {
   private fun foregroundPackage(): String? {
     val usm = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
     val end = System.currentTimeMillis()
-    val events = usm.queryEvents(end - 10_000, end)
+    val events = usm.queryEvents(end - 60_000, end)
     val e = UsageEvents.Event()
     var last: String? = null
     while (events.hasNextEvent()) {
@@ -111,16 +133,204 @@ class GuardService : Service() {
         last = e.packageName
       }
     }
-    return last
+    if (last != null) return last
+    val stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, end - 60_000, end)
+    return stats?.maxByOrNull { it.lastTimeUsed }?.packageName
   }
 
-  private fun launchOverlay(from: String) {
-    // Starting an activity from the background is allowed because the user granted "display over other apps".
+  // ---- native system overlay ----
+
+  private fun showOverlay(fromPkg: String, cfg: JSONObject) {
+    if (!Settings.canDrawOverlays(this)) {
+      launchOverlayActivity(fromPkg)
+      return
+    }
+    mainHandler.post {
+      if (overlayView != null) return@post
+      val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+      val lim = cfg.optJSONObject("limits")
+      val lossLim = lim?.optDouble("lossUsd", 50.0)?.toInt() ?: 50
+      val streakLim = lim?.optInt("streak", 4) ?: 4
+      val swapsLim = lim?.optInt("tradesPerHour", 10) ?: 10
+      val lockedOut = System.currentTimeMillis() < cfg.optLong("lockoutUntil", 0)
+
+      val view = buildOverlayView(fromPkg, lossLim, streakLim, swapsLim, lockedOut)
+      val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+      } else {
+        @Suppress("DEPRECATION")
+        WindowManager.LayoutParams.TYPE_PHONE
+      }
+      val params = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        type,
+        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+        PixelFormat.TRANSLUCENT,
+      ).apply {
+        gravity = Gravity.CENTER
+      }
+      runCatching {
+        wm.addView(view, params)
+        overlayView = view
+      }.onFailure {
+        lastError = it.message ?: "overlay failed"
+        publishStatus(running = true)
+        launchOverlayActivity(fromPkg)
+      }
+    }
+  }
+
+  private fun dismissOverlay() {
+    mainHandler.post {
+      val v = overlayView ?: return@post
+      overlayView = null
+      val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+      runCatching { wm.removeView(v) }
+    }
+  }
+
+  private fun dp(value: Int): Int =
+    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
+
+  private fun roundedBg(fillHex: String, strokeHex: String? = null, radiusDp: Int = 14): GradientDrawable {
+    return GradientDrawable().apply {
+      setColor(Color.parseColor(fillHex))
+      cornerRadius = dp(radiusDp).toFloat()
+      if (strokeHex != null) setStroke(dp(1), Color.parseColor(strokeHex))
+    }
+  }
+
+  private fun buildOverlayView(
+    fromPkg: String,
+    lossLim: Int,
+    streakLim: Int,
+    swapsLim: Int,
+    lockedOut: Boolean,
+  ): View {
+    val root = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL
+      gravity = Gravity.CENTER_VERTICAL
+      setBackgroundColor(Color.parseColor("#F5111214"))
+      setPadding(dp(24), dp(48), dp(24), dp(36))
+    }
+
+    val bar = View(this).apply {
+      background = roundedBg("#D63B3B", radiusDp = 4)
+      layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(4)).apply {
+        bottomMargin = dp(24)
+      }
+    }
+    root.addView(bar)
+
+    val badge = TextView(this).apply {
+      text = if (lockedOut) "TiltLock  ·  Locked out" else "TiltLock  ·  Limit crossed"
+      setTextColor(Color.parseColor("#F47E7E"))
+      textSize = 14f
+      typeface = Typeface.DEFAULT_BOLD
+      layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+        bottomMargin = dp(12)
+      }
+    }
+    root.addView(badge)
+
+    val title = TextView(this).apply {
+      text = "Pause before you trade."
+      setTextColor(Color.parseColor("#F5F4F0"))
+      textSize = 30f
+      typeface = Typeface.DEFAULT_BOLD
+      layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+        bottomMargin = dp(10)
+      }
+    }
+    root.addView(title)
+
+    val subtitle = TextView(this).apply {
+      text = "You crossed the limits you set while calm. Step back or park your funds before reopening this app."
+      setTextColor(Color.parseColor("#9B9A94"))
+      textSize = 15f
+      layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+        bottomMargin = dp(20)
+      }
+    }
+    root.addView(subtitle)
+
+    val limitsCard = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL
+      background = roundedBg("#1A1C20", "#2F333B", radiusDp = 16)
+      setPadding(dp(16), dp(14), dp(16), dp(14))
+      layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+        bottomMargin = dp(24)
+      }
+    }
+    limitsCard.addView(TextView(this).apply {
+      text = "Limits set while calm"
+      setTextColor(Color.parseColor("#9B9A94"))
+      textSize = 13f
+    })
+    limitsCard.addView(TextView(this).apply {
+      text = "$$lossLim daily loss   |   $streakLim losing streak   |   $swapsLim swaps/hr"
+      setTextColor(Color.parseColor("#F5F4F0"))
+      textSize = 15f
+      typeface = Typeface.DEFAULT_BOLD
+      setPadding(0, dp(6), 0, 0)
+    })
+    root.addView(limitsCard)
+
+    fun addButton(label: String, fillHex: String, textHex: String, strokeHex: String? = null, onClick: () -> Unit) {
+      val btn = TextView(this).apply {
+        text = label
+        setTextColor(Color.parseColor(textHex))
+        textSize = 16f
+        typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+        background = roundedBg(fillHex, strokeHex, radiusDp = 14)
+        setPadding(dp(16), dp(16), dp(16), dp(16))
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+          bottomMargin = dp(12)
+        }
+        setOnClickListener { onClick() }
+      }
+      root.addView(btn)
+    }
+
+    addButton("Park funds or override in TiltLock", "#0F9D75", "#FFFFFF") {
+      dismissOverlay()
+      launchOverlayActivity(fromPkg)
+    }
+
+    addButton("Lock me out until 08:00", "#24272D", "#F5F4F0", "#2F333B") {
+      val cal = Calendar.getInstance().apply {
+        if (get(Calendar.HOUR_OF_DAY) >= 8) add(Calendar.DAY_OF_YEAR, 1)
+        set(Calendar.HOUR_OF_DAY, 8); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+      }
+      GuardPrefs.config(this)?.put("lockoutUntil", cal.timeInMillis)?.let { GuardPrefs.saveConfig(this, it.toString()) }
+      dismissOverlay()
+      goHome()
+    }
+
+    addButton("Go to Home screen", "#111214", "#9B9A94") {
+      dismissOverlay()
+      goHome()
+    }
+
+    return root
+  }
+
+  private fun launchOverlayActivity(from: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse("tiltlock://overlay?src=$from")).apply {
       setPackage(packageName)
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
     }
     runCatching { startActivity(intent) }
+  }
+
+  private fun goHome() {
+    runCatching {
+      startActivity(
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+      )
+    }
   }
 
   // ---- metrics ----
@@ -161,7 +371,7 @@ class GuardService : Service() {
   private fun startAsForeground() {
     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      nm.createNotificationChannel(NotificationChannel(CH_GUARD, "Guard status", NotificationManager.IMPORTANCE_MIN))
+      nm.createNotificationChannel(NotificationChannel(CH_GUARD, "Guard status", NotificationManager.IMPORTANCE_LOW))
       nm.createNotificationChannel(NotificationChannel(CH_ALERT, "Limit warnings", NotificationManager.IMPORTANCE_DEFAULT))
     }
     val n: Notification = NotificationCompat.Builder(this, CH_GUARD)
