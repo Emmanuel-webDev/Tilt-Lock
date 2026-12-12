@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TiltGuard } from '../../modules/tilt-guard';
-import { Banner, Button, Card, H1, LivePulse, P, Screen, Small, Tag } from '../components/ui';
+import { BackHeader, Banner, Button, Card, H1, LivePulse, P, Screen, Small, Tag } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
 import { effectiveSeeker, useStore } from '../state/store';
 import { color } from '../theme/tokens';
@@ -29,6 +29,7 @@ export default function Settings({ navigation }: NativeStackScreenProps<RootStac
 
   return (
     <Screen>
+      <BackHeader label="Home" onPress={() => navigation.navigate('Dashboard')} />
       <H1>Settings</H1>
 
       <Card>

@@ -1,18 +1,21 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Banner, Card, CoinGeckoBadge, H1, P, ScanningCard, Screen, Small, Tag, usd } from '../components/ui';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { BackHeader, Banner, Card, CoinGeckoBadge, H1, P, ScanningCard, Screen, Small, Tag, usd } from '../components/ui';
 import { sampleBannerText } from '../core/sampleState';
 import { useTilt } from '../hooks/useTilt';
+import type { RootStackParamList } from '../navigation/types';
 import { useStore } from '../state/store';
 import { color } from '../theme/tokens';
 
-export default function Trades() {
+export default function Trades({ navigation }: NativeStackScreenProps<RootStackParamList, 'Trades'>) {
   const { trades, metrics, loading } = useTilt();
   const { demoMode, sampleData } = useStore();
   const sampleBanner = sampleBannerText({ demoMode, sampleData });
 
   return (
     <Screen>
+      <BackHeader label="Home" onPress={() => navigation.navigate('Dashboard')} />
       <H1>Last 24 hours</H1>
       {sampleBanner && <Banner text={sampleBanner} />}
       {loading && !metrics && <ScanningCard label="Loading recent trades…" sublabel="Querying CoinGecko Solana swap history" />}

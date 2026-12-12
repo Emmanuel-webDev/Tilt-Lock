@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TiltGuard, tiltGuardAvailable } from '../../modules/tilt-guard';
 import type { InstalledApp } from '../../modules/tilt-guard';
-import { Banner, Button, H1, P, ScanningCard, Screen, Small, Tag } from '../components/ui';
+import { BackHeader, Banner, Button, H1, P, ScanningCard, Screen, Small, Tag } from '../components/ui';
 import { FREE_WATCHED_APPS } from '../config';
 import type { RootStackParamList } from '../navigation/types';
 import { effectiveSeeker, useStore } from '../state/store';
@@ -53,6 +53,10 @@ export default function WatchedApps({ navigation, route }: NativeStackScreenProp
 
   return (
     <Screen>
+      <BackHeader
+        label={onboarding ? 'Back' : 'Home'}
+        onPress={() => (onboarding && navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Dashboard'))}
+      />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Small>{onboarding ? 'Step 2 of 3' : 'Guarded apps'}</Small>
         <Tag label={seeker ? `${selected.length} selected` : `${selected.length} of ${FREE_WATCHED_APPS} free`} tone={seeker ? 'ok' : 'neutral'} />

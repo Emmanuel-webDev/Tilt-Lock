@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Banner, Button, Card, H1, P, Screen, Small } from '../components/ui';
+import { BackHeader, Banner, Button, Card, H1, P, Screen, Small } from '../components/ui';
 import type { Limits } from '../core/types';
 import type { RootStackParamList } from '../navigation/types';
 import { syncGuard } from '../state/guardSync';
@@ -38,6 +38,10 @@ export default function LimitsScreen({ navigation, route }: NativeStackScreenPro
 
   return (
     <Screen>
+      <BackHeader
+        label={onboarding ? 'Back' : 'Home'}
+        onPress={() => (onboarding && navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Dashboard'))}
+      />
       <Small>{onboarding ? 'Step 3 of 3' : 'Limits'}</Small>
       <H1>Set your limits while calm</H1>
       <P>Tighter limits apply right away. Raising a limit waits 24 hours so tilted you cannot overrule calm you.</P>

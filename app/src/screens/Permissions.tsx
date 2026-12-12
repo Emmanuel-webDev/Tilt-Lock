@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, PermissionsAndroid, Platform, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TiltGuard, tiltGuardAvailable } from '../../modules/tilt-guard';
-import { Banner, Button, Card, H1, P, Screen, Small, Tag } from '../components/ui';
+import { BackHeader, Banner, Button, Card, H1, P, Screen, Small, Tag } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
+import { useStore } from '../state/store';
 import { color } from '../theme/tokens';
 
 interface Status { usage: boolean; overlay: boolean; battery: boolean; notifications: boolean }
@@ -14,6 +15,7 @@ async function notificationsGranted(): Promise<boolean> {
 }
 
 export default function Permissions({ navigation }: NativeStackScreenProps<RootStackParamList, 'Permissions'>) {
+  const { onboarded, disconnect } = useStore();
   const [st, setSt] = useState<Status>({ usage: false, overlay: false, battery: false, notifications: false });
 
   const check = useCallback(async () => {
@@ -50,6 +52,14 @@ export default function Permissions({ navigation }: NativeStackScreenProps<RootS
 
   return (
     <Screen>
+      <BackHeader
+        label={onboarded ? 'Home' : 'Back'}
+        onPress={() => {
+          if (onboarded) navigation.navigate('Dashboard');
+          else if (navigation.canGoBack()) navigation.goBack();
+          else disconnect();
+        }}
+      />
       <Small>Step 1 of 3</Small>
       <H1>Allow the guard to work</H1>
       <P>Four Android permissions. Each opens system settings and returns you here.</P>

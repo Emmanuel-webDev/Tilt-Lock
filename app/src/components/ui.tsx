@@ -145,6 +145,26 @@ export function ScanningCard({ label, sublabel, dark = false }: { label: string;
 export const H1 = ({ children, style, dark }: { children: React.ReactNode; style?: StyleProp<TextStyle>; dark?: boolean }) => (
   <Text style={[type.title, { color: dark ? color.darkText : color.text }, style]}>{children}</Text>
 );
+
+export function BackHeader({ onPress, label = 'Back', dark = false }: { onPress: () => void; label?: string; dark?: boolean }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        s.backBtn,
+        {
+          backgroundColor: dark ? color.darkRaised : color.surface,
+          borderColor: dark ? color.darkLine : color.line,
+          opacity: pressed ? 0.72 : 1,
+        },
+      ]}
+    >
+      <Text style={[s.backText, { color: dark ? color.darkText : color.text }]}>← {label}</Text>
+    </Pressable>
+  );
+}
 export const P = ({ children, style, dark }: { children: React.ReactNode; style?: StyleProp<TextStyle>; dark?: boolean }) => (
   <Text style={[type.body, { color: dark ? color.darkMuted : color.muted }, style]}>{children}</Text>
 );
@@ -333,4 +353,12 @@ const s = StyleSheet.create({
     paddingHorizontal: space.sm,
   },
   badgeLogo: { width: 79, height: 22 },
+  backBtn: {
+    alignSelf: 'flex-start',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+  },
+  backText: { fontSize: 14, fontWeight: '600' },
 });
