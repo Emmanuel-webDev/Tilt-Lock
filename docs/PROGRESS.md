@@ -68,3 +68,11 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
 - **Fix**: Migrated `app/modules/tilt-guard/android/build.gradle` to `id 'expo-module-gradle-plugin'` with `expoModule { canBePublished false }`.
 - Hardened `TiltGuardModule.kt` (`startGuard`, `openSettings` OEM fallback, `goHome`) and `GuardService.kt` (null-safe `openAppIntent`, `launchOverlay` guard) before rebuilding the dev client APK.
 - Redesigned TiltLock UI + custom app icon / adaptive icon / splash screen using `App Newcomer` mobile structure refined with `Nutlope/hallmark` anti-AI-slop rules (warm paper tokens, zero tracked-caps eyebrows, zero middle-dot meta strings, zero hardcoded hex colours outside `tokens.ts`, purposeful `LivePulse` and `ScanningCard` states while scanning/guarding/signing, official CoinGecko color logo on light surfaces + white logo on dark Overlay).
+
+## 2026-12-12
+
+### Compact `arm64-v8a` APK, navigation polish, and native system overlay fix
+- Added `app/plugins/withCompactAndroidBuild.js` (`reactNativeArchitectures=arm64-v8a` + R8/resource shrinking), cutting the dev-client APK from **252 MB → 86.5 MB** (`9dda8d8e-9699-494f-8c44-77a559676933`). Installed and launched cleanly on physical Android hardware.
+- Fixed conditional navigation warning after `Connect`, added `BackHeader` across all secondary screens, and added persistent `BottomNav` (**Home · Trades · Park · Settings**) + quick-control tiles on `Dashboard`.
+- **Go/no-go device test finding**: `GuardService` was running with Usage Access + Display Over Other Apps + `forceTripped=true` + `app.phantom` watched, yet opening Phantom did not launch the overlay because Android 14/15 & OEM background activity launch (BAL) restrictions block `startActivity()` from a background service.
+- **Fix (`GuardService.kt`)**: Upgraded `GuardService` to draw a real native `WindowManager` `TYPE_APPLICATION_OVERLAY` full-screen view directly on top of the guarded app (using `SYSTEM_ALERT_WINDOW`), expanded `UsageStatsManager` lookback to 60s with `queryUsageStats` fallback, and raised `CH_GUARD` to `IMPORTANCE_LOW` so the guard notification is visible. Tapping "Park funds or override in TiltLock" on the native overlay launches `tiltlock://overlay` from a direct user tap.
