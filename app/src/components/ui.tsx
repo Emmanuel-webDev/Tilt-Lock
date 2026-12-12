@@ -13,11 +13,13 @@ export function Screen({
   children,
   scroll = true,
   dark = false,
+  footer,
   style,
 }: {
   children: React.ReactNode;
   scroll?: boolean;
   dark?: boolean;
+  footer?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
   const bg = dark ? color.darkBg : color.bg;
@@ -32,7 +34,12 @@ export function Screen({
   ) : (
     <View style={[s.content, { flex: 1 }, style]}>{children}</View>
   );
-  return <SafeAreaView style={[s.screen, { backgroundColor: bg }]}>{body}</SafeAreaView>;
+  return (
+    <SafeAreaView style={[s.screen, { backgroundColor: bg }]}>
+      <View style={{ flex: 1 }}>{body}</View>
+      {footer}
+    </SafeAreaView>
+  );
 }
 
 /** Geometric TiltLock brand mark (padlock + circuit-breaker cut). */
@@ -163,6 +170,82 @@ export function BackHeader({ onPress, label = 'Back', dark = false }: { onPress:
     >
       <Text style={[s.backText, { color: dark ? color.darkText : color.text }]}>← {label}</Text>
     </Pressable>
+  );
+}
+
+export type MainTab = 'Dashboard' | 'Trades' | 'Park' | 'Settings';
+
+/** Persistent bottom navigation bar so Home is always one tap away. */
+export function BottomNav({
+  active,
+  onSelect,
+}: {
+  active: MainTab;
+  onSelect: (tab: MainTab) => void;
+}) {
+  const items: { key: MainTab; label: string; icon: (stroke: string) => React.ReactNode }[] = [
+    {
+      key: 'Dashboard',
+      label: 'Home',
+      icon: (stroke) => (
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+          <Path d="M4 10.5L12 4L20 10.5V19.5C20 20.05 19.55 20.5 19 20.5H5C4.45 20.5 4 20.05 4 19.5V10.5Z" stroke={stroke} strokeWidth="2" strokeLinejoin="round" />
+          <Path d="M9.5 20.5V14.5H14.5V20.5" stroke={stroke} strokeWidth="2" strokeLinejoin="round" />
+        </Svg>
+      ),
+    },
+    {
+      key: 'Trades',
+      label: 'Trades',
+      icon: (stroke) => (
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+          <Path d="M4 17L9.5 11.5L13.5 15.5L20 8" stroke={stroke} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M15.5 8H20V12.5" stroke={stroke} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      ),
+    },
+    {
+      key: 'Park',
+      label: 'Park',
+      icon: (stroke) => (
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+          <Path d="M12 3L5 6V11.5C5 16.2 8 20 12 21.5C16 20 19 16.2 19 11.5V6L12 3Z" stroke={stroke} strokeWidth="2" strokeLinejoin="round" />
+        </Svg>
+      ),
+    },
+    {
+      key: 'Settings',
+      label: 'Settings',
+      icon: (stroke) => (
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+          <Path d="M4 7H14M18 7H20M4 17H8M12 17H20" stroke={stroke} strokeWidth="2" strokeLinecap="round" />
+          <Rect x="14" y="4.5" width="4" height="5" rx="2" stroke={stroke} strokeWidth="2" />
+          <Rect x="8" y="14.5" width="4" height="5" rx="2" stroke={stroke} strokeWidth="2" />
+        </Svg>
+      ),
+    },
+  ];
+
+  return (
+    <View style={s.navBar}>
+      {items.map((item) => {
+        const isActive = item.key === active;
+        const tint = isActive ? color.text : color.muted;
+        return (
+          <Pressable
+            key={item.key}
+            onPress={() => { if (!isActive) onSelect(item.key); }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
+            accessibilityLabel={item.label}
+            style={({ pressed }) => [s.navItem, { opacity: pressed ? 0.7 : 1 }]}
+          >
+            {item.icon(tint)}
+            <Text style={[s.navLabel, { color: tint, fontWeight: isActive ? '700' : '500' }]}>{item.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 export const P = ({ children, style, dark }: { children: React.ReactNode; style?: StyleProp<TextStyle>; dark?: boolean }) => (
@@ -361,4 +444,21 @@ const s = StyleSheet.create({
     borderWidth: 1,
   },
   backText: { fontSize: 14, fontWeight: '600' },
+  navBar: {
+    flexDirection: 'row',
+    backgroundColor: color.surface,
+    borderTopWidth: 1,
+    borderTopColor: color.line,
+    paddingTop: 10,
+    paddingBottom: 10,
+    paddingHorizontal: space.sm,
+  },
+  navItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 2,
+  },
+  navLabel: { fontSize: 12 },
 });

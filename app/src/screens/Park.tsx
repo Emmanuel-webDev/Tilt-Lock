@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TiltGuard } from '../../modules/tilt-guard';
 import { api } from '../api/client';
 import type { Holding, SwapQuote } from '../api/client';
-import { BackHeader, Banner, Button, Card, CoinGeckoBadge, H1, LivePulse, P, ScanningCard, Screen, Small, usd } from '../components/ui';
+import { BackHeader, Banner, BottomNav, Button, Card, CoinGeckoBadge, H1, LivePulse, P, ScanningCard, Screen, Small, usd } from '../components/ui';
 import { PARK_TARGETS } from '../config';
 import { shouldUseSampleData } from '../core/sampleState';
 import { nextMorning } from '../core/time';
@@ -88,7 +88,7 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
   };
 
   return (
-    <Screen>
+    <Screen footer={<BottomNav active="Park" onSelect={(tab) => navigation.navigate(tab)} />}>
       <BackHeader label="Back" onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Dashboard'))} />
       <H1>Park your funds</H1>
       <P>Swap long-tail tokens into one safer asset via Jupiter. You review and sign every swap in your wallet.</P>

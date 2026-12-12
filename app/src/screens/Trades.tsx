@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { BackHeader, Banner, Card, CoinGeckoBadge, H1, P, ScanningCard, Screen, Small, Tag, usd } from '../components/ui';
+import { BackHeader, Banner, BottomNav, Card, CoinGeckoBadge, H1, P, ScanningCard, Screen, Small, Tag, usd } from '../components/ui';
 import { sampleBannerText } from '../core/sampleState';
 import { useTilt } from '../hooks/useTilt';
 import type { RootStackParamList } from '../navigation/types';
@@ -14,7 +14,7 @@ export default function Trades({ navigation }: NativeStackScreenProps<RootStackP
   const sampleBanner = sampleBannerText({ demoMode, sampleData });
 
   return (
-    <Screen>
+    <Screen footer={<BottomNav active="Trades" onSelect={(tab) => navigation.navigate(tab)} />}>
       <BackHeader label="Home" onPress={() => navigation.navigate('Dashboard')} />
       <H1>Last 24 hours</H1>
       {sampleBanner && <Banner text={sampleBanner} />}

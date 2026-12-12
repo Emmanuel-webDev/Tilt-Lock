@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Banner, BrandMark, Button, Card, CoinGeckoBadge, H1, LivePulse, P, ScanningCard, Screen, Small, Stat, Tag, usd } from '../components/ui';
+import { Banner, BottomNav, BrandMark, Button, Card, CoinGeckoBadge, H1, LivePulse, P, ScanningCard, Screen, Small, Stat, Tag, usd } from '../components/ui';
 import { TiltDial } from '../components/TiltDial';
 import { sampleBannerText } from '../core/sampleState';
 import { useTilt } from '../hooks/useTilt';
@@ -23,7 +23,7 @@ export default function Dashboard({ navigation }: NativeStackScreenProps<RootSta
   useEffect(() => { syncGuard(); }, [demoTripped, demoMode, sampleData]);
 
   return (
-    <Screen>
+    <Screen footer={<BottomNav active="Dashboard" onSelect={(tab) => navigation.navigate(tab)} />}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <BrandMark size={36} />
@@ -35,25 +35,7 @@ export default function Dashboard({ navigation }: NativeStackScreenProps<RootSta
             </View>
           </View>
         </View>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          {seeker && <Tag label="Seeker" tone="ok" />}
-          <Pressable
-            onPress={() => navigation.navigate('Settings')}
-            accessibilityRole="button"
-            accessibilityLabel="Settings"
-            style={({ pressed }) => ({
-              paddingVertical: 8,
-              paddingHorizontal: 14,
-              borderRadius: radius.md,
-              backgroundColor: color.surface,
-              borderWidth: 1,
-              borderColor: color.line,
-              opacity: pressed ? 0.75 : 1,
-            })}
-          >
-            <Text style={{ color: color.text, fontSize: 14, fontWeight: '600' }}>Settings</Text>
-          </Pressable>
-        </View>
+        {seeker && <Tag label="Seeker" tone="ok" />}
       </View>
 
       {sampleBanner && <Banner text={sampleBanner} />}
@@ -104,6 +86,43 @@ export default function Dashboard({ navigation }: NativeStackScreenProps<RootSta
 
       {pending && <Banner text="A looser limit is waiting to apply." />}
 
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Pressable
+          onPress={() => navigation.navigate('WatchedApps')}
+          accessibilityRole="button"
+          style={({ pressed }) => ({
+            flex: 1,
+            backgroundColor: color.surface,
+            borderRadius: radius.md,
+            borderWidth: 1,
+            borderColor: color.line,
+            padding: 14,
+            gap: 4,
+            opacity: pressed ? 0.78 : 1,
+          })}
+        >
+          <Small>Guarded apps</Small>
+          <Text style={{ color: color.text, fontSize: 17, fontWeight: '700' }}>{watched.length} selected</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => navigation.navigate('Limits')}
+          accessibilityRole="button"
+          style={({ pressed }) => ({
+            flex: 1,
+            backgroundColor: color.surface,
+            borderRadius: radius.md,
+            borderWidth: 1,
+            borderColor: color.line,
+            padding: 14,
+            gap: 4,
+            opacity: pressed ? 0.78 : 1,
+          })}
+        >
+          <Small>24h loss limit</Small>
+          <Text style={{ color: color.text, fontSize: 17, fontWeight: '700' }}>{usd(limits.lossUsd)}</Text>
+        </Pressable>
+      </View>
+
       <View style={{ gap: 10 }}>
         {usingSample && (
           <Button
@@ -112,10 +131,7 @@ export default function Dashboard({ navigation }: NativeStackScreenProps<RootSta
             onPress={() => setDemoTripped(!demoTripped)}
           />
         )}
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button label="See trades" kind="secondary" onPress={() => navigation.navigate('Trades')} style={{ flex: 1 }} />
-          <Button label={loading ? 'Scanning…' : 'Refresh'} kind="secondary" onPress={() => void refresh()} loading={loading} style={{ flex: 1 }} />
-        </View>
+        <Button label={loading ? 'Scanning…' : 'Refresh'} kind="secondary" onPress={() => void refresh()} loading={loading} />
         {sampleData && !demoMode && (
           <Button label="Use live wallet data" kind="quiet" onPress={() => setSampleData(false)} />
         )}
