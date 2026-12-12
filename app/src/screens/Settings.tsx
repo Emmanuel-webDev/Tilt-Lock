@@ -3,6 +3,7 @@ import { Switch, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TiltGuard } from '../../modules/tilt-guard';
 import { BackHeader, Banner, BottomNav, Button, Card, H1, LivePulse, P, Screen, Small, Tag } from '../components/ui';
+import { shouldForceTripped } from '../core/sampleState';
 import type { RootStackParamList } from '../navigation/types';
 import { effectiveSeeker, useStore } from '../state/store';
 import { color } from '../theme/tokens';
@@ -26,6 +27,9 @@ export default function Settings({ navigation }: NativeStackScreenProps<RootStac
   };
 
   const status = TiltGuard.getStatus();
+  const usageOk = TiltGuard.hasUsageAccess();
+  const overlayOk = TiltGuard.hasOverlayPermission();
+  const forceTripped = shouldForceTripped(s);
 
   return (
     <Screen footer={<BottomNav active="Settings" onSelect={(tab) => navigation.navigate(tab)} />}>
@@ -63,6 +67,17 @@ export default function Settings({ navigation }: NativeStackScreenProps<RootStac
           <Switch value={s.sgtPreview} onValueChange={s.setSgtPreview} />
         </View>
         {msg && <Banner text={msg} />}
+      </Card>
+
+      <Card>
+        <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>Guard diagnostics</Text>
+        <Small>Usage access: {usageOk ? 'Allowed' : 'Missing'}</Small>
+        <Small>Display over other apps: {overlayOk ? 'Allowed' : 'Missing'}</Small>
+        <Small>Guard running: {status.running ? 'Yes' : 'No'}</Small>
+        <Small>Force tripped (Simulate tilt): {forceTripped ? 'Yes' : 'No'}</Small>
+        <Small>Watched packages: {s.watched.length > 0 ? s.watched.join(', ') : 'None'}</Small>
+        <Button label="Open permissions" kind="secondary" onPress={() => navigation.navigate('Permissions')} />
+        <Button label="Preview overlay screen" kind="secondary" onPress={() => navigation.navigate('Overlay')} />
       </Card>
 
       <Card>
