@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Banner, BrandMark, Button, Card, H1, LivePulse, P, Screen, Small } from '../components/ui';
 import { runConnectAndVerify } from '../core/connectFlow';
 import type { WalletSession } from '../core/connectFlow';
-import type { RootStackParamList } from '../navigation/types';
 import { useStore } from '../state/store';
 import { color } from '../theme/tokens';
 import { connectWallet, verifySeeker } from '../wallet/mwa';
 
-export default function Connect({ navigation }: NativeStackScreenProps<RootStackParamList, 'Connect'>) {
+export default function Connect() {
   const [busy, setBusy] = useState(false);
   const [stepLabel, setStepLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +35,6 @@ export default function Connect({ navigation }: NativeStackScreenProps<RootStack
         setPendingSession(null);
         setSession(result.session.address, result.session.authToken);
         setSeeker(result.isSeeker);
-        navigation.navigate('Permissions');
       } else if (result.status === 'verify_failed') {
         setPendingSession(result.session);
         setError(result.message);
@@ -57,7 +54,6 @@ export default function Connect({ navigation }: NativeStackScreenProps<RootStack
     setSeeker(false);
     setPendingSession(null);
     setError(null);
-    navigation.navigate('Permissions');
   };
 
   return (
@@ -96,7 +92,7 @@ export default function Connect({ navigation }: NativeStackScreenProps<RootStack
         <Button
           label="Try demo mode"
           kind="secondary"
-          onPress={() => { enterDemo(); navigation.navigate('Permissions'); }}
+          onPress={() => enterDemo()}
           disabled={busy}
         />
       </View>
