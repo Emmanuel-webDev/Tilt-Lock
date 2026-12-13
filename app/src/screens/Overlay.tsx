@@ -7,7 +7,7 @@ import { TiltGuard } from '../../modules/tilt-guard';
 import { Banner, Button, CoinGeckoBadge, LivePulse, Small, usd } from '../components/ui';
 import { OVERRIDE_GRACE_MS, OVERRIDE_PHRASE, OVERRIDE_WAIT_SECONDS } from '../config';
 import { formatCountdown, getOverlayCopy } from '../core/copy';
-import type { DayPhase, OverlayRule } from '../core/copy';
+import type { OverlayRule } from '../core/copy';
 import { hapticSuccess } from '../core/haptics';
 import { sampleBannerText } from '../core/sampleState';
 import { nextMorning } from '../core/time';
@@ -17,22 +17,14 @@ import { useTilt } from '../hooks/useTilt';
 import type { RootStackParamList } from '../navigation/types';
 import { syncGuard } from '../state/guardSync';
 import { useStore } from '../state/store';
-import { color, radius, space, type } from '../theme/tokens';
+import { color, font, phaseGlow as PHASE_GLOW, radius, space, type } from '../theme/tokens';
 
-const NAVY_BG = '#0D1424';
-const NIGHT_SURFACE = '#151F36';
-const NIGHT_RAISED = '#1E2B47';
-const NIGHT_LINE = '#2A3A5C';
-const MOON_INK = '#E8E6F5';
-const SOFT_MUTED = '#B2BAD4';
-
-const PHASE_GLOW: Record<DayPhase, string> = {
-  earlyMorning: '#F4B79A',
-  midday: '#8DB8FF',
-  evening: '#B79CFF',
-  night: '#7F8CFF',
-  lateNight: '#7F8CFF',
-};
+const NAVY_BG = color.bg;
+const NIGHT_SURFACE = color.surface;
+const NIGHT_RAISED = color.raised;
+const NIGHT_LINE = color.line;
+const MOON_INK = color.moon;
+const SOFT_MUTED = color.muted;
 
 function BreathingOrb({ tint, reduceMotion }: { tint: string; reduceMotion: boolean }) {
   const breath = useRef(new Animated.Value(0)).current;
@@ -280,7 +272,7 @@ export default function Overlay({ navigation }: NativeStackScreenProps<RootStack
               autoCapitalize="none"
               autoCorrect={false}
               placeholder={OVERRIDE_PHRASE}
-              placeholderTextColor="#7F89A8"
+              placeholderTextColor={color.muted}
               accessibilityLabel="Type the override phrase to continue anyway"
               style={[s.overrideInput, { opacity: seconds > 0 ? 0.45 : 1 }]}
             />
@@ -379,20 +371,21 @@ const s = StyleSheet.create({
   },
   orbLabel: {
     color: MOON_INK,
+    fontFamily: font.semibold,
     fontSize: 13,
-    fontWeight: '600',
     letterSpacing: 0.3,
   },
   headline: {
     color: MOON_INK,
-    fontSize: 26,
-    lineHeight: 33,
-    fontWeight: '700',
+    fontFamily: font.display,
+    fontSize: 27,
+    lineHeight: 34,
     textAlign: 'center',
-    letterSpacing: -0.4,
+    letterSpacing: -0.3,
   },
   subline: {
     color: SOFT_MUTED,
+    fontFamily: font.regular,
     fontSize: 16,
     lineHeight: 23,
     textAlign: 'center',

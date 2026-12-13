@@ -8,13 +8,13 @@ const config: ExpoConfig = {
   scheme: 'tiltlock',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
-  userInterfaceStyle: 'light',
-  backgroundColor: '#F5F4F0',
+  userInterfaceStyle: 'dark',
+  backgroundColor: '#0D1424',
   android: {
     package: 'app.tiltlock',
     predictiveBackGestureEnabled: false,
     adaptiveIcon: {
-      backgroundColor: '#0D0F14',
+      backgroundColor: '#0D1424',
       foregroundImage: './assets/images/android-icon-foreground.png',
     },
     // Permissions for the TiltGuard native module (including SYSTEM_ALERT_WINDOW
@@ -35,9 +35,9 @@ const config: ExpoConfig = {
         image: './assets/images/splash-icon.png',
         imageWidth: 180,
         resizeMode: 'contain',
-        backgroundColor: '#0D0F14',
+        backgroundColor: '#0D1424',
         dark: {
-          backgroundColor: '#0D0F14',
+          backgroundColor: '#0D1424',
         },
       },
     ],

@@ -1,15 +1,22 @@
 import React, { useState } from 'react';
 import { Switch, Text, View } from 'react-native';
+import type { CompositeScreenProps } from '@react-navigation/native';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TiltGuard } from '../../modules/tilt-guard';
-import { BackHeader, Banner, BottomNav, Button, Card, H1, LivePulse, P, Screen, Small, Tag } from '../components/ui';
+import { Banner, Button, Card, H1, LivePulse, P, Screen, Small, Tag } from '../components/ui';
 import { shouldForceTripped } from '../core/sampleState';
-import type { RootStackParamList } from '../navigation/types';
+import type { MainTabParamList, RootStackParamList } from '../navigation/types';
 import { effectiveSeeker, useStore } from '../state/store';
-import { color } from '../theme/tokens';
+import { color, font } from '../theme/tokens';
 import { verifySeeker } from '../wallet/mwa';
 
-export default function Settings({ navigation }: NativeStackScreenProps<RootStackParamList, 'Settings'>) {
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<MainTabParamList, 'Settings'>,
+  NativeStackScreenProps<RootStackParamList>
+>;
+
+export default function Settings({ navigation }: Props) {
   const s = useStore();
   const seeker = useStore(effectiveSeeker);
   const [busy, setBusy] = useState(false);
@@ -32,8 +39,7 @@ export default function Settings({ navigation }: NativeStackScreenProps<RootStac
   const forceTripped = shouldForceTripped(s);
 
   return (
-    <Screen footer={<BottomNav active="Settings" onSelect={(tab) => navigation.navigate(tab)} />}>
-      <BackHeader label="Home" onPress={() => navigation.navigate('Dashboard')} />
+    <Screen edges={['top', 'left', 'right']}>
       <H1>Settings</H1>
 
       <Card>
@@ -44,33 +50,49 @@ export default function Settings({ navigation }: NativeStackScreenProps<RootStac
             <Tag label={status.running ? 'Guard running' : 'Guard stopped'} tone={status.running ? 'ok' : 'warn'} />
           </View>
         </View>
-        <Text style={{ color: color.text, fontWeight: '600', fontSize: 14 }} selectable>
+        <Text style={{ color: color.text, fontFamily: font.semibold, fontSize: 14 }} selectable>
           {s.demoMode ? 'Demo mode (no wallet connected)' : s.wallet ?? 'Not connected'}
         </Text>
         {status.error ? <Small style={{ color: color.tripInk }}>Last guard error: {status.error}</Small> : null}
       </Card>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Button label="Guarded apps" kind="secondary" onPress={() => navigation.navigate('WatchedApps')} style={{ flex: 1 }} />
-        <Button label="Limits" kind="secondary" onPress={() => navigation.navigate('Limits')} style={{ flex: 1 }} />
+        <Button
+          label="Guarded apps"
+          kind="secondary"
+          onPress={() => navigation.navigate('Guard', { section: 'apps' })}
+          style={{ flex: 1 }}
+        />
+        <Button
+          label="Limits"
+          kind="secondary"
+          onPress={() => navigation.navigate('Guard', { section: 'limits' })}
+          style={{ flex: 1 }}
+        />
       </View>
 
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>Seeker perks</Text>
+          <Text style={{ color: color.text, fontFamily: font.semibold, fontSize: 17 }}>Seeker perks</Text>
           <Tag label={seeker ? 'Active' : 'Free plan'} tone={seeker ? 'ok' : 'neutral'} />
         </View>
         <P>Seeker Genesis Token holders guard unlimited apps.</P>
         <Button label="Verify Seeker Genesis Token" kind="secondary" onPress={verify} loading={busy} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <Small style={{ flex: 1 }}>Preview Seeker perks for demos and testing</Small>
-          <Switch value={s.sgtPreview} onValueChange={s.setSgtPreview} />
+          <Switch
+            value={s.sgtPreview}
+            onValueChange={s.setSgtPreview}
+            accessibilityLabel="Preview Seeker perks for demos and testing"
+            trackColor={{ false: color.raised, true: color.okBorder }}
+            thumbColor={s.sgtPreview ? color.okInk : color.muted}
+          />
         </View>
         {msg && <Banner text={msg} />}
       </Card>
 
       <Card>
-        <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>Guard diagnostics</Text>
+        <Text style={{ color: color.text, fontFamily: font.semibold, fontSize: 17 }}>Guard diagnostics</Text>
         <Small>Usage access: {usageOk ? 'Allowed' : 'Missing'}</Small>
         <Small>Display over other apps: {overlayOk ? 'Allowed' : 'Missing'}</Small>
         <Small>Guard running: {status.running ? 'Yes' : 'No'}</Small>
@@ -81,7 +103,7 @@ export default function Settings({ navigation }: NativeStackScreenProps<RootStac
       </Card>
 
       <Card>
-        <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>History</Text>
+        <Text style={{ color: color.text, fontFamily: font.semibold, fontSize: 17 }}>History</Text>
         {s.events.length === 0 && <Small>No events yet.</Small>}
         {s.events.slice(0, 10).map((e) => (
           <View key={e.id} style={{ gap: 2 }}>
@@ -92,7 +114,7 @@ export default function Settings({ navigation }: NativeStackScreenProps<RootStac
       </Card>
 
       <Card>
-        <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>Privacy</Text>
+        <Text style={{ color: color.text, fontFamily: font.semibold, fontSize: 17 }}>Privacy</Text>
         <Small>Your limits, guarded apps and app usage stay on this device. The server only receives your public wallet address to read your trades. TiltLock never has your keys.</Small>
       </Card>
 

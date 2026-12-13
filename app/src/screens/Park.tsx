@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TiltGuard } from '../../modules/tilt-guard';
 import { api } from '../api/client';
 import type { Holding, SwapQuote } from '../api/client';
-import { BackHeader, Banner, BottomNav, Button, Card, CoinGeckoBadge, H1, LivePulse, P, ScanningCard, Screen, Small, usd } from '../components/ui';
+import { BackHeader, Banner, Button, Card, CoinGeckoBadge, H1, LivePulse, P, ScanningCard, Screen, Small, usd } from '../components/ui';
 import { PARK_TARGETS } from '../config';
 import { hapticSuccess } from '../core/haptics';
 import { shouldUseSampleData } from '../core/sampleState';
@@ -13,7 +13,7 @@ import { demoHoldings } from '../demo/sample';
 import type { RootStackParamList } from '../navigation/types';
 import { syncGuard } from '../state/guardSync';
 import { useStore } from '../state/store';
-import { color, radius } from '../theme/tokens';
+import { color, font, radius } from '../theme/tokens';
 import { signAndSend } from '../wallet/mwa';
 
 type Target = (typeof PARK_TARGETS)[number];
@@ -89,9 +89,21 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
     } finally { setBusy(false); }
   };
 
+  const close = () => {
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.navigate('MainTabs', { screen: 'Home' });
+  };
+
+  const footer = (
+    <>
+      <Button label={`Park into ${target.symbol}`} onPress={park} loading={busy} disabled={!ready} />
+      <Button label="Not now" kind="quiet" onPress={close} />
+    </>
+  );
+
   return (
-    <Screen footer={<BottomNav active="Park" onSelect={(tab) => navigation.navigate(tab)} />}>
-      <BackHeader label="Back" onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Dashboard'))} />
+    <Screen footer={footer}>
+      <BackHeader label="Home" onPress={close} />
       <H1>Park your funds</H1>
       <P>Swap long-tail tokens into one safer asset via Jupiter. You review and sign every swap in your wallet.</P>
       {usingSample && (
@@ -99,7 +111,7 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
       )}
       {error && <Banner tone="trip" text={error} />}
 
-      <View style={{ flexDirection: 'row', gap: 6, backgroundColor: color.raised, padding: 4, borderRadius: radius.md, borderWidth: 1, borderColor: color.line }}>
+      <View style={{ flexDirection: 'row', gap: 6, backgroundColor: color.surface, padding: 4, borderRadius: radius.md, borderWidth: 1, borderColor: color.line }}>
         {PARK_TARGETS.map((t) => {
           const active = t.mint === target.mint;
           return (
@@ -107,16 +119,18 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
               key={t.mint}
               onPress={() => setTarget(t)}
               accessibilityRole="button"
+              accessibilityLabel={`Park target ${t.symbol}`}
               accessibilityState={{ selected: active }}
               style={{
                 flex: 1,
-                paddingVertical: 10,
+                minHeight: 48,
+                justifyContent: 'center',
                 borderRadius: radius.sm,
                 alignItems: 'center',
-                backgroundColor: active ? color.accent : 'transparent',
+                backgroundColor: active ? color.moon : 'transparent',
               }}
             >
-              <Text style={{ color: active ? color.onSignal : color.text, fontWeight: '600', fontSize: 14 }}>{t.symbol}</Text>
+              <Text style={{ color: active ? color.onAccent : color.text, fontFamily: font.semibold, fontSize: 14 }}>{t.symbol}</Text>
             </Pressable>
           );
         })}
@@ -133,12 +147,13 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
             key={h.address}
             disabled={!h.exitable}
             accessibilityRole="checkbox"
+            accessibilityLabel={`${h.symbol || h.address.slice(0, 4)}, value ${usd(h.valueUsd)}`}
             accessibilityState={{ checked: on, disabled: !h.exitable }}
             onPress={() => setPicked(on ? picked.filter((p) => p !== h.address) : [...picked, h.address])}
           >
             <Card style={{ opacity: h.exitable ? 1 : 0.55, borderColor: on ? color.okBorder : color.line, backgroundColor: on ? color.okSoft : color.surface }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ color: color.text, fontSize: 17, fontWeight: '600' }}>{h.symbol || h.address.slice(0, 4)}</Text>
+                <Text style={{ color: color.text, fontFamily: font.semibold, fontSize: 17 }}>{h.symbol || h.address.slice(0, 4)}</Text>
                 <Text style={{ color: color.text, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{usd(h.valueUsd)}</Text>
               </View>
               {h.exitable
@@ -153,7 +168,7 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
       {quoting && (
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <LivePulse tone={color.ok} size={8} />
-          <Small style={{ color: color.text, fontWeight: '600' }}>Fetching live Jupiter routes…</Small>
+          <Small style={{ color: color.text, fontFamily: font.semibold }}>Fetching live Jupiter routes…</Small>
         </Card>
       )}
 
@@ -167,8 +182,6 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
         </Card>
       )}
 
-      <Button label={`Park into ${target.symbol}`} onPress={park} loading={busy} disabled={!ready} />
-      <Button label="Not now" kind="quiet" onPress={() => navigation.goBack()} />
       <CoinGeckoBadge />
     </Screen>
   );

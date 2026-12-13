@@ -29,7 +29,7 @@ export default function LimitsScreen({ navigation, route }: NativeStackScreenPro
     if (onboarding) {
       setOnboarded(true);
       syncGuard();
-      navigation.reset({ index: 0, routes: [{ name: 'Dashboard' }] });
+      navigation.reset({ index: 0, routes: [{ name: 'MainTabs' }] });
     } else {
       syncGuard();
       navigation.goBack();
@@ -37,10 +37,10 @@ export default function LimitsScreen({ navigation, route }: NativeStackScreenPro
   };
 
   return (
-    <Screen>
+    <Screen footer={<Button label={onboarding ? 'Start guarding' : 'Save limits'} onPress={save} />}>
       <BackHeader
         label={onboarding ? 'Back' : 'Home'}
-        onPress={() => (onboarding && navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Dashboard'))}
+        onPress={() => (onboarding && navigation.canGoBack() ? navigation.goBack() : navigation.navigate('MainTabs', { screen: 'Home' }))}
       />
       <Small>{onboarding ? 'Step 3 of 3' : 'Limits'}</Small>
       <H1>Set your limits while calm</H1>
@@ -58,7 +58,6 @@ export default function LimitsScreen({ navigation, route }: NativeStackScreenPro
         </Card>
       ))}
       {looser && <Banner text="Raised limits take 24 hours to apply." />}
-      <Button label={onboarding ? 'Start guarding' : 'Save limits'} onPress={save} />
     </Screen>
   );
 }

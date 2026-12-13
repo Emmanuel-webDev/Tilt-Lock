@@ -56,11 +56,30 @@ export default function Connect() {
     setError(null);
   };
 
+  const footer = (
+    <>
+      {pendingSession ? (
+        <>
+          <Button label="Retry signing" onPress={() => void connectAndSign(pendingSession)} loading={busy} />
+          <Button label="Continue without verification" kind="secondary" onPress={continueWithoutVerification} disabled={busy} />
+        </>
+      ) : (
+        <Button label="Connect & sign" onPress={() => void connectAndSign()} loading={busy} />
+      )}
+      <Button
+        label="Try demo mode"
+        kind="secondary"
+        onPress={() => enterDemo()}
+        disabled={busy}
+      />
+    </>
+  );
+
   return (
-    <Screen scroll style={{ flexGrow: 1, justifyContent: 'center', gap: 22 }}>
+    <Screen scroll footer={footer} style={{ flexGrow: 1, justifyContent: 'center', gap: 22 }}>
       <View style={{ alignItems: 'flex-start', gap: 14 }}>
         <BrandMark size={48} />
-        <H1 style={{ fontSize: 36, lineHeight: 40, letterSpacing: -1.1 }}>
+        <H1 style={{ fontSize: 34, lineHeight: 41, letterSpacing: -0.6 }}>
           Set limits while calm.{'\n'}Stop revenge trades.
         </H1>
         <P>
@@ -79,23 +98,6 @@ export default function Connect() {
       )}
 
       {error && <Banner text={error} tone="trip" />}
-
-      <View style={{ gap: 10 }}>
-        {pendingSession ? (
-          <>
-            <Button label="Retry signing" onPress={() => void connectAndSign(pendingSession)} loading={busy} />
-            <Button label="Continue without verification" kind="secondary" onPress={continueWithoutVerification} disabled={busy} />
-          </>
-        ) : (
-          <Button label="Connect & sign" onPress={() => void connectAndSign()} loading={busy} />
-        )}
-        <Button
-          label="Try demo mode"
-          kind="secondary"
-          onPress={() => enterDemo()}
-          disabled={busy}
-        />
-      </View>
 
       <Small>TiltLock never holds your keys. Your limits and app usage stay on this device.</Small>
     </Screen>

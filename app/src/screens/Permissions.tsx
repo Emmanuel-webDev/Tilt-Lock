@@ -51,11 +51,11 @@ export default function Permissions({ navigation }: NativeStackScreenProps<RootS
   const core = st.usage && st.overlay;
 
   return (
-    <Screen>
+    <Screen footer={<Button label="Continue" onPress={() => navigation.navigate('WatchedApps', { onboarding: true })} />}>
       <BackHeader
         label={onboarded ? 'Home' : 'Back'}
         onPress={() => {
-          if (onboarded) navigation.navigate('Dashboard');
+          if (onboarded) navigation.navigate('MainTabs', { screen: 'Home' });
           else if (navigation.canGoBack()) navigation.goBack();
           else disconnect();
         }}
@@ -75,7 +75,6 @@ export default function Permissions({ navigation }: NativeStackScreenProps<RootS
         </Card>
       ))}
       {!core && <Banner text="Without usage access and display over other apps, TiltLock cannot interrupt a trading app. You can continue and allow them later." />}
-      <Button label="Continue" onPress={() => navigation.navigate('WatchedApps', { onboarding: true })} />
     </Screen>
   );
 }
