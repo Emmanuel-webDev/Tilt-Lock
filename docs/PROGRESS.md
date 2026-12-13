@@ -76,3 +76,14 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
 - Fixed conditional navigation warning after `Connect`, added `BackHeader` across all secondary screens, and added persistent `BottomNav` (**Home · Trades · Park · Settings**) + quick-control tiles on `Dashboard`.
 - **Go/no-go device test finding**: `GuardService` was running with Usage Access + Display Over Other Apps + `forceTripped=true` + `app.phantom` watched, yet opening Phantom did not launch the overlay because Android 14/15 & OEM background activity launch (BAL) restrictions block `startActivity()` from a background service.
 - **Fix (`GuardService.kt`)**: Upgraded `GuardService` to draw a real native `WindowManager` `TYPE_APPLICATION_OVERLAY` full-screen view directly on top of the guarded app (using `SYSTEM_ALERT_WINDOW`), expanded `UsageStatsManager` lookback to 60s with `queryUsageStats` fallback, and raised `CH_GUARD` to `IMPORTANCE_LOW` so the guard notification is visible. Tapping "Park funds or override in TiltLock" on the native overlay launches `tiltlock://overlay` from a direct user tap.
+
+## 2026-12-13
+
+### Live device verification & P0 calm night overlay pass
+- Verified standalone **37.5 MB** `preview` APK (`7edfc9db-a4d2-4ccd-a183-f33321608bf9`) on physical Android device: confirmed both **native `TYPE_APPLICATION_OVERLAY` over Phantom** AND **MWA Connect & Sign** against live `https://tiltlock-server.vercel.app` (after redeploying `server/` from `server/` root to fix Vercel GitHub auto-deploying repo root).
+- **P0 (`feat/p0-calm-overlay`)**:
+  - Built `app/src/core/copy.ts` and `app/tests/copy.test.ts` (19/19 app tests passing, `tsc --noEmit` 0 errors) for local-time phase copy, deterministic daily variation, no immediate repeat, Dashboard greeting, and lockout countdown (`"Back at 8:00 · 6h 12m"`).
+  - Installed `expo-haptics` with safe fallback helper (`app/src/core/haptics.ts`) for lockout and park success.
+  - Restyled `app/src/screens/Overlay.tsx` with calm `#0D1424` base, low-opacity phase vertical gradient, 4s-in / 4s-out `Animated` breathing circle respecting `AccessibilityInfo.isReduceMotionEnabled()`, lockout countdown, thumb-zone `"Take me home"` primary action, `"Park my funds"` / `"Lock me out until morning"` secondaries, and quiet `"Continue anyway"` (30s wait + phrase).
+  - Wired `getGreeting(now)` and `AppState` resume refresh into `app/src/screens/Dashboard.tsx`.
+  - Verified `npm test` (19/19), `npm run typecheck` (0 errors), `scripts/check-secrets.sh` (passed), and `npx expo-doctor` (19/20; only pre-existing patch bumps on `expo` and `expo-dev-client`).

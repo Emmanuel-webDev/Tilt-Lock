@@ -20,6 +20,7 @@ interface State {
   pending: PendingLimits | null;
   lockoutUntil: number;
   overrideUntil: number;
+  lastOverlayHeadline: string | null;
   events: TiltEvent[];
 }
 
@@ -37,13 +38,14 @@ interface Actions {
   settleLimits: () => void;
   setLockout: (until: number) => void;
   setOverride: (until: number) => void;
+  setLastOverlayHeadline: (headline: string) => void;
   logEvent: (kind: TiltEvent['kind'], detail: string) => void;
 }
 
 const initial: Omit<State, 'hydrated'> = {
   wallet: null, authToken: null, isSeeker: false, sgtPreview: false,
   demoMode: false, sampleData: false, demoTripped: false, onboarded: false, watched: [],
-  limits: DEFAULT_LIMITS, pending: null, lockoutUntil: 0, overrideUntil: 0, events: [],
+  limits: DEFAULT_LIMITS, pending: null, lockoutUntil: 0, overrideUntil: 0, lastOverlayHeadline: null, events: [],
 };
 
 export const useStore = create<State & Actions>()(
@@ -71,6 +73,7 @@ export const useStore = create<State & Actions>()(
       },
       setLockout: (lockoutUntil) => set({ lockoutUntil }),
       setOverride: (overrideUntil) => set({ overrideUntil }),
+      setLastOverlayHeadline: (lastOverlayHeadline) => set({ lastOverlayHeadline }),
       logEvent: (kind, detail) =>
         set((s) => ({ events: [{ id: `${Date.now()}-${kind}`, ts: Date.now(), kind, detail }, ...s.events].slice(0, 100) })),
     }),

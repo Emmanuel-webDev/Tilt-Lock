@@ -5,6 +5,11 @@ All notable milestones and changes to TiltLock will be documented here.
 ## [Unreleased]
 
 ### Added
+- **P0 / P0b Calm Night Overlay**:
+  - Time-aware overlay copy engine (`app/src/core/copy.ts`) with local day phases (`lateNight`, `earlyMorning`, `midday`, `evening`, `night`), deterministic seeded selection, no-immediate-repeat tracking, rule-specific copy (`loss`, `streak`, `swaps`, `lockout`), Dashboard greeting (`getGreeting`), and lockout countdown (`formatCountdown`).
+  - Unit tests (`app/tests/copy.test.ts`) covering all 10 local phase boundaries, determinism, no immediate repeat, and placeholder completeness.
+  - Restyled `app/src/screens/Overlay.tsx` with calm `#0D1424` navy base + low-opacity phase gradient, 4s-in / 4s-out native-driver breathing circle (static when Reduce Motion is on), lockout countdown pill, thumb-zone primary **"Take me home"** action, secondary **"Park my funds"** and **"Lock me out until morning"**, quiet **"Continue anyway"** (30s wait + phrase), and gentle haptics (`expo-haptics` with safe fallback) on lockout and park success.
+  - Time-based greeting and lockout countdown banner on `Dashboard.tsx`, refreshed on `AppState` resume.
 - Live CoinGecko `/balances` contract regression test (`server/tests/coingecko.test.ts`).
 - Deployed `tiltlock-server` to Vercel production (`https://tiltlock-server.vercel.app`) with verified `/api/health`, `/api/tilt/status`, `/api/wallet/holdings`, and `/api/seeker/challenge` endpoints.
 - Wired `EXPO_PUBLIC_API_BASE_URL=https://tiltlock-server.vercel.app` into `app/eas.json` build profiles.

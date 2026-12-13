@@ -3,7 +3,9 @@ import { Pressable, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Banner, BottomNav, BrandMark, Button, Card, CoinGeckoBadge, H1, LivePulse, P, ScanningCard, Screen, Small, Stat, Tag, usd } from '../components/ui';
 import { TiltDial } from '../components/TiltDial';
+import { formatCountdown, getGreeting } from '../core/copy';
 import { sampleBannerText } from '../core/sampleState';
+import { useNow } from '../hooks/useNow';
 import { useTilt } from '../hooks/useTilt';
 import type { RootStackParamList } from '../navigation/types';
 import { syncGuard } from '../state/guardSync';
@@ -15,8 +17,11 @@ const CHIP_TONE = { ok: 'ok', warn: 'warn', tripped: 'trip' } as const;
 
 export default function Dashboard({ navigation }: NativeStackScreenProps<RootStackParamList, 'Dashboard'>) {
   const { metrics, evaluation, loading, error, usingSample, isEmptyWallet, refresh } = useTilt();
-  const { demoMode, sampleData, demoTripped, setSampleData, setDemoTripped, settleLimits, limits, pending, watched } = useStore();
+  const { demoMode, sampleData, demoTripped, lockoutUntil, setSampleData, setDemoTripped, settleLimits, limits, pending, watched } = useStore();
   const seeker = useStore(effectiveSeeker);
+  const now = useNow(60_000);
+  const greeting = getGreeting(now);
+  const lockedOut = now.getTime() < lockoutUntil;
   const sampleBanner = sampleBannerText({ demoMode, sampleData });
 
   useEffect(() => { settleLimits(); }, [settleLimits]);
@@ -28,7 +33,7 @@ export default function Dashboard({ navigation }: NativeStackScreenProps<RootSta
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <BrandMark size={36} />
           <View>
-            <H1 style={{ fontSize: 22, lineHeight: 25 }}>TiltLock</H1>
+            <H1 style={{ fontSize: 22, lineHeight: 26 }}>{greeting}</H1>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <LivePulse tone={loading ? color.warn : evaluation?.level === 'tripped' ? color.trip : color.ok} size={7} />
               <Small>{loading ? 'Scanning onchain…' : `Guarding ${watched.length} app${watched.length === 1 ? '' : 's'}`}</Small>
@@ -39,6 +44,7 @@ export default function Dashboard({ navigation }: NativeStackScreenProps<RootSta
       </View>
 
       {sampleBanner && <Banner text={sampleBanner} />}
+      {lockedOut && <Banner tone="warn" text={`Locked out · ${formatCountdown(now.getTime(), lockoutUntil)}`} />}
       {error && !usingSample && <Banner tone="trip" text={`${error} Showing your last known numbers.`} />}
 
       {loading && !metrics ? (
