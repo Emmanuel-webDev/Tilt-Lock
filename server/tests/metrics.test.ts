@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { USDC, WSOL, computeMetrics, parseSwaps } from '../src/metrics.js';
+import { USDC, USDT, WSOL, computeMetrics, parseSwaps } from '../src/metrics.js';
 import type { Seed } from '../src/metrics.js';
 
 const NOW = Date.parse('2026-12-05T12:00:00Z');
@@ -114,13 +114,40 @@ test('sale of a received token with no window buys and no seed is unpriced with 
   assert.equal(m.unpricedSells24h, 1);
 });
 
-test('SOL to USDC swap produces no closed trade but still counts in tradesLast60m', () => {
+test('SOL to USDC swap produces no closed trade and is excluded from tradesLast60m', () => {
   const swaps = parseSwaps([
     swap({ ago: 10, tx: 'q1', from: WSOL, to: USDC, fa: 2, ta: 300, fp: 150, tp: 1 }),
   ]);
   const m = computeMetrics(swaps, none, NOW);
   assert.equal(m.closedTrades24h, 0);
   assert.equal(m.loss24hUsd, 0);
+  assert.equal(m.tradesLast60m, 0);
+});
+
+test('USDC to USDT swap is excluded from tradesLast60m', () => {
+  const swaps = parseSwaps([
+    swap({ ago: 12, tx: 'q2', from: USDC, to: USDT, fa: 100, ta: 100, fp: 1, tp: 1 }),
+  ]);
+  const m = computeMetrics(swaps, none, NOW);
+  assert.equal(m.closedTrades24h, 0);
+  assert.equal(m.tradesLast60m, 0);
+});
+
+test('non-quote buy and sell in the last hour still count in tradesLast60m', () => {
+  const swaps = parseSwaps([
+    swap({ ago: 30, tx: 'nb1', from: USDC, to: TOK, fa: 50, ta: 500, fp: 1, tp: 0.1 }),
+    swap({ ago: 10, tx: 'ns1', from: TOK, to: WSOL, fa: 500, ta: 0.3, fp: 0.09, tp: 150 }),
+  ]);
+  const m = computeMetrics(swaps, none, NOW);
+  assert.equal(m.tradesLast60m, 2);
+});
+
+test('multi-hop tx with a quote-only hop and a non-quote hop counts once in tradesLast60m', () => {
+  const swaps = parseSwaps([
+    swap({ ago: 15, tx: 'mh1', from: USDC, to: WSOL, fa: 150, ta: 1, fp: 1, tp: 150 }),
+    swap({ ago: 15, tx: 'mh1', from: WSOL, to: TOK, fa: 1, ta: 1000, fp: 150, tp: 0.15 }),
+  ]);
+  const m = computeMetrics(swaps, none, NOW);
   assert.equal(m.tradesLast60m, 1);
 });
 
