@@ -109,3 +109,6 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
   - Excluded quote-to-quote swaps (`WSOL`, `USDC`, `USDT` in both legs) from `tradesLast60m` only in `server/src/metrics.ts`.
   - Updated/added 4 unit tests in `server/tests/metrics.test.ts` (20/20 server tests passing) and updated `README.md` (`"Swaps per hour"` + limitation that SOL day-trading via USDC is not flagged for overtrading).
   - Redeployed `server/` to `https://tiltlock-server.vercel.app`.
+- **Native overlay parity fix (`fix/native-overlay-redesign`)**:
+  - Device test on `versionCode 4` (`84fcfe87-3044-4c33-a56a-6d0259db0959`) caught that `GuardService.kt`'s native `TYPE_APPLICATION_OVERLAY` drawn over guarded apps still rendered the pre-redesign dark red bar and static copy (only the React Native `Overlay.tsx` screen had the P0b redesign).
+  - Added `OverlayCopy.kt` (mirroring `app/src/core/copy.ts` 5 local day phases, 6 lines per phase + lockout lines, deterministic daily seed, no-repeat via `GuardPrefs.kt`, and lockout countdown) and redesigned `GuardService.kt`'s native overlay with the phase gradient, 4s-in/4s-out breathing circle (honouring Reduce Motion), thumb-zone `"Take me home"`, `"Park my funds"` (`tiltlock://park`), `"Lock me out until morning"` (haptic), and `"Continue anyway"` (`tiltlock://overlay`).

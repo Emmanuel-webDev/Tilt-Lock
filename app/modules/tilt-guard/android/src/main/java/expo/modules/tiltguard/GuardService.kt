@@ -1,5 +1,8 @@
 package expo.modules.tiltguard
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.AppOpsManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -22,13 +25,18 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
 import android.os.Process
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Space
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -54,8 +62,10 @@ class GuardService : Service() {
   private val mainHandler = Handler(Looper.getMainLooper())
 
   @Volatile private var overlayView: View? = null
+  private var breathAnim: AnimatorSet? = null
   @Volatile private var lastPkg: String? = null
   @Volatile private var level: String = "unknown"
+  @Volatile private var lastLoss24hUsd: Double = 0.0
   @Volatile private var lastFetchAt: Long = 0
   @Volatile private var lastError: String? = null
   private var warnedForLevel = "unknown"
@@ -153,9 +163,10 @@ class GuardService : Service() {
       val lossLim = lim?.optDouble("lossUsd", 50.0)?.toInt() ?: 50
       val streakLim = lim?.optInt("streak", 4) ?: 4
       val swapsLim = lim?.optInt("tradesPerHour", 10) ?: 10
-      val lockedOut = System.currentTimeMillis() < cfg.optLong("lockoutUntil", 0)
+      val lockoutUntil = cfg.optLong("lockoutUntil", 0)
+      val lockedOut = System.currentTimeMillis() < lockoutUntil
 
-      val view = buildOverlayView(fromPkg, lossLim, streakLim, swapsLim, lockedOut)
+      val view = buildOverlayView(fromPkg, lossLim, streakLim, swapsLim, lockedOut, lockoutUntil)
       val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
       } else {
@@ -184,6 +195,8 @@ class GuardService : Service() {
 
   private fun dismissOverlay() {
     mainHandler.post {
+      breathAnim?.cancel()
+      breathAnim = null
       val v = overlayView ?: return@post
       overlayView = null
       val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -202,13 +215,50 @@ class GuardService : Service() {
     }
   }
 
+  private fun circleBg(fillHex: String, strokeHex: String? = null, alpha: Int = 255): GradientDrawable {
+    return GradientDrawable().apply {
+      shape = GradientDrawable.OVAL
+      val base = Color.parseColor(fillHex)
+      setColor(Color.argb(alpha, Color.red(base), Color.green(base), Color.blue(base)))
+      if (strokeHex != null) setStroke(dp(2), Color.parseColor(strokeHex))
+    }
+  }
+
+  private fun isReduceMotionEnabled(): Boolean = runCatching {
+    Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+  }.getOrDefault(false)
+
+  private fun hapticConfirm() {
+    runCatching {
+      @Suppress("DEPRECATION")
+      val vib = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        vib.vibrate(VibrationEffect.createOneShot(25L, VibrationEffect.DEFAULT_AMPLITUDE))
+      } else {
+        @Suppress("DEPRECATION")
+        vib.vibrate(25L)
+      }
+    }
+  }
+
   private fun buildOverlayView(
     fromPkg: String,
     lossLim: Int,
     streakLim: Int,
     swapsLim: Int,
     lockedOut: Boolean,
+    lockoutUntil: Long,
   ): View {
+    val nowMs = System.currentTimeMillis()
+    val prevHeadline = GuardPrefs.lastHeadline(this)
+    val copy = OverlayCopy.pick(nowMs, lockedOut, lockoutUntil, prevHeadline)
+    GuardPrefs.saveLastHeadline(this, copy.headline)
+
+    val bgGradient = GradientDrawable(
+      GradientDrawable.Orientation.TOP_BOTTOM,
+      intArrayOf(Color.parseColor(copy.topBlendHex), Color.parseColor("#0D1424")),
+    )
+
     val root = object : LinearLayout(this) {
       override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
@@ -220,102 +270,181 @@ class GuardService : Service() {
       }
     }.apply {
       orientation = LinearLayout.VERTICAL
-      gravity = Gravity.CENTER_VERTICAL
+      gravity = Gravity.CENTER_HORIZONTAL
       isFocusableInTouchMode = true
-      setBackgroundColor(Color.parseColor("#F50D1424"))
-      setPadding(dp(24), dp(48), dp(24), dp(36))
+      background = bgGradient
+      setPadding(dp(24), dp(52), dp(24), dp(28))
     }
 
-    val bar = View(this).apply {
-      background = roundedBg("#D63B3B", radiusDp = 4)
-      layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(4)).apply {
-        bottomMargin = dp(24)
+    // Slow breathing circle (4s in, 4s out); static if Reduce Motion is enabled.
+    val orbWrap = FrameLayout(this).apply {
+      layoutParams = LinearLayout.LayoutParams(dp(116), dp(116)).apply {
+        gravity = Gravity.CENTER_HORIZONTAL
+        bottomMargin = dp(16)
       }
     }
-    root.addView(bar)
-
-    val badge = TextView(this).apply {
-      text = if (lockedOut) "TiltLock  ·  Locked out" else "TiltLock  ·  Limit crossed"
-      setTextColor(Color.parseColor("#F47E7E"))
-      textSize = 14f
+    val outerOrb = View(this).apply {
+      background = circleBg(copy.phaseTintHex, alpha = 64)
+      layoutParams = FrameLayout.LayoutParams(dp(96), dp(96), Gravity.CENTER)
+    }
+    val innerOrb = TextView(this).apply {
+      text = "Breathe"
+      setTextColor(Color.parseColor("#E8E6F5"))
+      textSize = 13f
       typeface = Typeface.DEFAULT_BOLD
-      layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-        bottomMargin = dp(12)
+      gravity = Gravity.CENTER
+      background = circleBg("#151F36", strokeHex = copy.phaseTintHex)
+      layoutParams = FrameLayout.LayoutParams(dp(68), dp(68), Gravity.CENTER)
+    }
+    orbWrap.addView(outerOrb)
+    orbWrap.addView(innerOrb)
+    root.addView(orbWrap)
+
+    if (!isReduceMotionEnabled()) {
+      breathAnim?.cancel()
+      val sxOuter = ObjectAnimator.ofFloat(outerOrb, View.SCALE_X, 0.88f, 1.14f).apply {
+        duration = 4000L; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+      }
+      val syOuter = ObjectAnimator.ofFloat(outerOrb, View.SCALE_Y, 0.88f, 1.14f).apply {
+        duration = 4000L; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+      }
+      val sxInner = ObjectAnimator.ofFloat(innerOrb, View.SCALE_X, 0.93f, 1.07f).apply {
+        duration = 4000L; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+      }
+      val syInner = ObjectAnimator.ofFloat(innerOrb, View.SCALE_Y, 0.93f, 1.07f).apply {
+        duration = 4000L; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+      }
+      breathAnim = AnimatorSet().apply {
+        interpolator = AccelerateDecelerateInterpolator()
+        playTogether(sxOuter, syOuter, sxInner, syInner)
+        start()
       }
     }
-    root.addView(badge)
 
     val title = TextView(this).apply {
-      text = "Pause before you trade."
-      setTextColor(Color.parseColor("#F5F4F0"))
-      textSize = 30f
-      typeface = Typeface.DEFAULT_BOLD
+      text = copy.headline
+      setTextColor(Color.parseColor("#E8E6F5"))
+      textSize = 26f
+      typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+      gravity = Gravity.CENTER
       layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-        bottomMargin = dp(10)
+        bottomMargin = dp(8)
       }
     }
     root.addView(title)
 
     val subtitle = TextView(this).apply {
-      text = "You crossed the limits you set while calm. Step back or park your funds before reopening this app."
-      setTextColor(Color.parseColor("#9B9A94"))
+      text = copy.subline
+      setTextColor(Color.parseColor("#A6B1CE"))
       textSize = 15f
+      gravity = Gravity.CENTER
       layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-        bottomMargin = dp(20)
+        bottomMargin = dp(14)
       }
     }
     root.addView(subtitle)
 
+    if (lockedOut && lockoutUntil > nowMs) {
+      val pill = TextView(this).apply {
+        text = OverlayCopy.formatCountdown(nowMs, lockoutUntil)
+        setTextColor(Color.parseColor("#E8E6F5"))
+        textSize = 14f
+        typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+        background = roundedBg("#1E2B47", "#2A3A5C", radiusDp = 14)
+        setPadding(dp(14), dp(8), dp(14), dp(8))
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+          gravity = Gravity.CENTER_HORIZONTAL
+          bottomMargin = dp(16)
+        }
+      }
+      root.addView(pill)
+    }
+
     val limitsCard = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
-      background = roundedBg("#1A1C20", "#2F333B", radiusDp = 16)
-      setPadding(dp(16), dp(14), dp(16), dp(14))
+      gravity = Gravity.CENTER_HORIZONTAL
+      background = roundedBg("#151F36", "#2A3A5C", radiusDp = 20)
+      setPadding(dp(18), dp(16), dp(18), dp(16))
       layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-        bottomMargin = dp(24)
+        bottomMargin = dp(14)
       }
     }
+    if (lastLoss24hUsd > 0.0) {
+      limitsCard.addView(TextView(this).apply {
+        text = "-$${"%.0f".format(lastLoss24hUsd)}"
+        setTextColor(Color.parseColor("#D63B3B"))
+        textSize = 42f
+        typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+      })
+      limitsCard.addView(TextView(this).apply {
+        text = "realized in the last 24 hours"
+        setTextColor(Color.parseColor("#A6B1CE"))
+        textSize = 13f
+        gravity = Gravity.CENTER
+        setPadding(0, 0, 0, dp(10))
+      })
+    }
     limitsCard.addView(TextView(this).apply {
-      text = "Limits set while calm"
-      setTextColor(Color.parseColor("#9B9A94"))
+      text = "Limits you set while calm"
+      setTextColor(Color.parseColor("#A6B1CE"))
       textSize = 13f
+      gravity = Gravity.CENTER
     })
     limitsCard.addView(TextView(this).apply {
-      text = "$$lossLim daily loss   |   $streakLim losing streak   |   $swapsLim swaps/hr"
-      setTextColor(Color.parseColor("#F5F4F0"))
+      text = "$$lossLim loss   ·   $streakLim streak   ·   $swapsLim swaps/hr"
+      setTextColor(Color.parseColor("#E8E6F5"))
       textSize = 15f
       typeface = Typeface.DEFAULT_BOLD
+      gravity = Gravity.CENTER
       setPadding(0, dp(6), 0, 0)
     })
     root.addView(limitsCard)
 
-    fun addButton(label: String, fillHex: String, textHex: String, strokeHex: String? = null, onClick: () -> Unit) {
+    val honestNote = TextView(this).apply {
+      text = "This is a speed bump you chose, not a hard block."
+      setTextColor(Color.parseColor("#A6B1CE"))
+      textSize = 13f
+      gravity = Gravity.CENTER
+    }
+    root.addView(honestNote)
+
+    // Push action buttons into the bottom thumb zone.
+    root.addView(Space(this).apply {
+      layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+    })
+
+    fun addButton(label: String, fillHex: String, textHex: String, strokeHex: String? = null, bottomMarginDp: Int = 10, onClick: () -> Unit) {
       val btn = TextView(this).apply {
         text = label
         setTextColor(Color.parseColor(textHex))
         textSize = 16f
         typeface = Typeface.DEFAULT_BOLD
         gravity = Gravity.CENTER
-        background = roundedBg(fillHex, strokeHex, radiusDp = 14)
-        setPadding(dp(16), dp(16), dp(16), dp(16))
+        minHeight = dp(50)
+        background = roundedBg(fillHex, strokeHex, radiusDp = 16)
+        setPadding(dp(16), dp(14), dp(16), dp(14))
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-          bottomMargin = dp(12)
+          bottomMargin = dp(bottomMarginDp)
         }
         setOnClickListener { onClick() }
       }
       root.addView(btn)
     }
 
-    addButton("Park funds or override in TiltLock", "#0F9D75", "#FFFFFF") {
+    addButton("Park my funds", "#1E2B47", "#E8E6F5", "#2A3A5C") {
       dismissOverlay()
-      launchOverlayActivity(fromPkg)
+      launchDeepLink("tiltlock://park")
     }
 
-    addButton("Lock me out until 08:00", "#24272D", "#F5F4F0", "#2F333B") {
+    addButton("Lock me out until morning", "#1E2B47", "#E8E6F5", "#2A3A5C") {
       val cal = Calendar.getInstance().apply {
         if (get(Calendar.HOUR_OF_DAY) >= 8) add(Calendar.DAY_OF_YEAR, 1)
         set(Calendar.HOUR_OF_DAY, 8); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
       }
       GuardPrefs.config(this)?.put("lockoutUntil", cal.timeInMillis)?.let { GuardPrefs.saveConfig(this, it.toString()) }
+      hapticConfirm()
       dismissOverlay()
       goHome()
     }
@@ -325,7 +454,20 @@ class GuardService : Service() {
       goHome()
     }
 
+    addButton("Continue anyway", "#0D1424", "#A6B1CE", bottomMarginDp = 0) {
+      dismissOverlay()
+      launchOverlayActivity(fromPkg)
+    }
+
     return root
+  }
+
+  private fun launchDeepLink(uri: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri)).apply {
+      setPackage(packageName)
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+    }
+    runCatching { startActivity(intent) }
   }
 
   private fun launchOverlayActivity(from: String) {
@@ -357,8 +499,10 @@ class GuardService : Service() {
       val body = conn.inputStream.bufferedReader().use { it.readText() }
       val data = JSONObject(body).getJSONObject("data")
       val lim = cfg.getJSONObject("limits")
+      val lossNow = data.optDouble("loss24hUsd", 0.0)
+      lastLoss24hUsd = lossNow
       level = TiltEvaluator.level(
-        data.optDouble("loss24hUsd", 0.0), data.optInt("losingStreak", 0), data.optInt("tradesLast60m", 0),
+        lossNow, data.optInt("losingStreak", 0), data.optInt("tradesLast60m", 0),
         lim.optDouble("lossUsd", 0.0), lim.optInt("streak", 0), lim.optInt("tradesPerHour", 0),
       )
       lastFetchAt = System.currentTimeMillis(); lastError = null

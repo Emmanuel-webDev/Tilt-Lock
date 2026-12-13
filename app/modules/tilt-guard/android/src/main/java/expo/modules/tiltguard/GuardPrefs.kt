@@ -19,4 +19,9 @@ object GuardPrefs {
   fun status(ctx: Context): String =
     sp(ctx).getString("status", null)
       ?: """{"running":false,"level":"unknown","lastFetchAt":0,"error":null}"""
+
+  fun lastHeadline(ctx: Context): String? = sp(ctx).getString("lastHeadline", null)
+
+  fun saveLastHeadline(ctx: Context, headline: String) =
+    sp(ctx).edit().putString("lastHeadline", headline).apply()
 }
