@@ -5,7 +5,7 @@ import { runConnectAndVerify } from '../core/connectFlow';
 import type { WalletSession } from '../core/connectFlow';
 import { useStore } from '../state/store';
 import { color } from '../theme/tokens';
-import { connectWallet, verifySeeker } from '../wallet/mwa';
+import { connectAndVerifySingleSession, connectWallet, verifySeeker } from '../wallet/mwa';
 
 export default function Connect() {
   const [busy, setBusy] = useState(false);
@@ -19,17 +19,15 @@ export default function Connect() {
     setError(null);
     setStepLabel(retrySession ? 'Requesting signature from your wallet…' : 'Connecting via Mobile Wallet Adapter…');
     try {
-      const result = await runConnectAndVerify(
-        {
-          authorize: async () => {
-            const s = await connectWallet();
-            setStepLabel('Approve the verification signature in your wallet…');
-            return s;
-          },
-          verify: verifySeeker,
-        },
-        retrySession,
-      );
+      const result = retrySession
+        ? await runConnectAndVerify(
+            {
+              authorize: connectWallet,
+              verify: verifySeeker,
+            },
+            retrySession,
+          )
+        : await connectAndVerifySingleSession((label) => setStepLabel(label));
 
       if (result.status === 'verified') {
         setPendingSession(null);
