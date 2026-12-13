@@ -22,6 +22,10 @@ Android device                                   Vercel
 - **Never trip on missing data.** A failed fetch keeps the last known level and records the error.
 - **Allow-listed swap targets** so the swap endpoints cannot be used as an open proxy.
 
+## Cost basis rule
+
+TiltLock computes realized PnL only from DEX swaps returned by CoinGecko's wallet trades endpoint (`server/src/metrics.ts`). Selling SOL (WSOL), USDC, or USDT never produces PnL. For any other sold token, cost basis uses the quantity-weighted average of buys inside the 7-day window first; if none exist, it falls back to `average_buy_price_usd` from CoinGecko's `/pnl` endpoint and flags the trade as `estimated`; if neither exists (or no USD price is present), the sale is counted in `unpricedSells24h` and excluded from `loss24hUsd` and `losingStreak`. Plain transfers and network fees are not read.
+
 ## Module map
 
 | Path | Responsibility |
