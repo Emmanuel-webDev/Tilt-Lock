@@ -93,3 +93,43 @@ test('partial sells reduce the held basis proportionally', () => {
   assert.equal(Math.round(m.loss24hUsd), 50);
   assert.equal(m.losingStreak, 2);
 });
+
+test('transfer-like input with no priced swap legs produces no closed trades and zero loss', () => {
+  const swaps = parseSwaps([
+    swap({ ago: 15, tx: 't1', from: TOK, to: USDC, fa: 250, ta: 0, fp: null, tp: null }),
+  ]);
+  const m = computeMetrics(swaps, none, NOW);
+  assert.equal(m.closedTrades24h, 0);
+  assert.equal(m.loss24hUsd, 0);
+});
+
+test('sale of a received token with no window buys and no seed is unpriced with loss 0', () => {
+  const swaps = parseSwaps([
+    swap({ ago: 20, tx: 'r1', from: TOK, to: USDC, fa: 400, ta: 80, fp: 0.2, tp: 1 }),
+  ]);
+  const m = computeMetrics(swaps, none, NOW);
+  assert.equal(m.closedTrades24h, 0);
+  assert.equal(m.loss24hUsd, 0);
+  assert.equal(m.losingStreak, 0);
+  assert.equal(m.unpricedSells24h, 1);
+});
+
+test('SOL to USDC swap produces no closed trade but still counts in tradesLast60m', () => {
+  const swaps = parseSwaps([
+    swap({ ago: 10, tx: 'q1', from: WSOL, to: USDC, fa: 2, ta: 300, fp: 150, tp: 1 }),
+  ]);
+  const m = computeMetrics(swaps, none, NOW);
+  assert.equal(m.closedTrades24h, 0);
+  assert.equal(m.loss24hUsd, 0);
+  assert.equal(m.tradesLast60m, 1);
+});
+
+test('parked sale of a losing token is included in loss24hUsd', () => {
+  const swaps = parseSwaps([
+    swap({ ago: 90, tx: 'buy1', from: USDC, to: TOK, fa: 100, ta: 1000, fp: 1, tp: 0.1 }),
+    swap({ ago: 5, tx: 'park1', from: TOK, to: USDC, fa: 1000, ta: 60, fp: 0.06, tp: 1 }),
+  ]);
+  const m = computeMetrics(swaps, none, NOW);
+  assert.equal(m.closedTrades24h, 1);
+  assert.equal(Math.round(m.loss24hUsd), 40);
+});

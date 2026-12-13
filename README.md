@@ -114,3 +114,13 @@ bash scripts/check-secrets.sh
 - [ ] **Preview APK device walkthrough:** Unmodified template MWA connect + sign is verified on physical Android hardware; full TiltLock preview APK (Kotlin `GuardService` + `SYSTEM_ALERT_WINDOW` overlay over a guarded app, reboot persistence, and real mainnet micro-swap) still needs to be built and tested on-device.
 - [ ] **SKR decimals & app assets:** Confirm SKR token decimals in `app/src/config.ts` on mainnet and replace template placeholder icon/splash with final TiltLock artwork.
 - [ ] **Solana dApp Store policy:** Review `PACKAGE_USAGE_STATS` and `SYSTEM_ALERT_WINDOW` permission disclosures before dApp Store listing.
+
+### How TiltLock counts activity
+
+- **Counted:** priced DEX swaps returned by CoinGecko's wallet trades endpoint (`server/src/coingecko.ts`, `server/src/metrics.ts`).
+- **Not counted:** plain transfers (the wallet transfers endpoint is never called), airdrops and received tokens until they are sold, and Solana network or priority fees.
+- **Not verified:** failed/reverted transactions are not verified to be excluded by CoinGecko's `/trades` documentation; whether CoinGecko ever labels staking, LP, lending, NFT, or perps interactions as swaps is also not verified.
+- **Estimated:** when a sold token has no buy inside the 7-day lookback window, TiltLock falls back to `average_buy_price_usd` from `/onchain/wallets/{address}/pnl` and marks the result `estimated`.
+- **Left out:** sales with no cost basis or no USD price are tracked in `unpricedSells24h` and excluded from `loss24hUsd` and `losingStreak`.
+- **Swaps per hour:** `tradesLast60m` counts unique transactions in the last 60 minutes, including SOL/USDC/USDT-only swaps (although selling WSOL, USDC, or USDT produces no PnL).
+- **Park sales:** swapping a losing token via Park is a normal DEX sale and counts in `loss24hUsd`. The overnight lockout is stored separately on the device (`lockoutUntil`) and skips metric re-fetching while active; once the lockout ends, that realized loss remains in the rolling 24-hour window until 24 hours have passed.

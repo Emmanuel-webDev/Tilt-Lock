@@ -101,3 +101,7 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
   - Updated `GuardService.kt` so the `"Close to your limit"` notification opens `tiltlock://home` and includes a single `"Park funds"` action opening `tiltlock://park` (zero pause/snooze/disable actions).
   - Confirmed `Overlay.tsx` `"Take me home"` and hardware Back both call `TiltGuard.goHome()`, and added `KeyEvent.KEYCODE_BACK` handling + `#0D1424` night canvas + `"Take me home"` button to the native `TYPE_APPLICATION_OVERLAY` view in `GuardService.kt`.
   - Verified app tests (19/19), server tests (13/13), typecheck (0 errors), `scripts/check-secrets.sh` (passed), and `npx expo-doctor` (19/20). All P0–P3 native changes batched and ready for a single EAS preview APK build on approval.
+- **Non-trade wallet activity documentation (`docs/non-trade-handling`)**:
+  - Verified statements (a)–(h) against `server/src/metrics.ts`, `server/src/tilt.ts`, `server/src/coingecko.ts`, `app/src/screens/Park.tsx`, `GuardService.kt`, and CoinGecko's wallet-trades docs (marking failed tx exclusion and staking/LP/lending/NFT/perps labeling honestly as unverified, and documenting the post-lockout rolling 24h nuance for Park sales).
+  - Pinned current behavior with 4 new unit tests in `server/tests/metrics.test.ts` (17/17 server tests passing).
+  - Documented `"How TiltLock counts activity"` in `README.md`, cost basis rule in `docs/ARCHITECTURE.md`, and added `"How TiltLock counts"` card to `app/src/screens/Settings.tsx`.

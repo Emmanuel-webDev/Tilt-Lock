@@ -113,6 +113,19 @@ export default function Settings({ navigation }: Props) {
         ))}
       </Card>
 
+      <View
+        accessible
+        accessibilityLabel="How TiltLock counts activity: swaps only, transfers and airdrops are not counted, some figures are estimated, and unpriced sales are left out."
+      >
+        <Card>
+          <Text style={{ color: color.text, fontFamily: font.semibold, fontSize: 17 }}>How TiltLock counts</Text>
+          <Small>Swaps only: loss and streak come from DEX swaps, not plain transfers or airdrops.</Small>
+          <Small>Network and priority fees are not counted.</Small>
+          <Small>Some figures are estimated from your average buy price when bought more than 7 days ago.</Small>
+          <Small>Sales with no known cost basis are left out of loss and streak totals.</Small>
+        </Card>
+      </View>
+
       <Card>
         <Text style={{ color: color.text, fontFamily: font.semibold, fontSize: 17 }}>Privacy</Text>
         <Small>Your limits, guarded apps and app usage stay on this device. The server only receives your public wallet address to read your trades. TiltLock never has your keys.</Small>
