@@ -5,6 +5,9 @@ All notable milestones and changes to TiltLock will be documented here.
 ## [Unreleased]
 
 ### Added
+- **P3 Outside-the-App Notification Shortcuts (Native)**:
+  - Updated `GuardService.kt` so tapping the `"Close to your limit"` notification opens `tiltlock://home`, and added a single `"Park funds"` notification action opening `tiltlock://park` (no pause/snooze/disable action).
+  - Updated the native `TYPE_APPLICATION_OVERLAY` view in `GuardService.kt` so hardware Back (`KeyEvent.KEYCODE_BACK`) and `"Take me home"` both dismiss the overlay and return to the Android home screen, matching `Overlay.tsx`.
 - **P2 Brand Logo & Icons**:
   - Added source SVG `app/assets/brand/logo.svg` (soft `#E8E6F5` crescent moon on `#0D1424` rounded square with warm `#F6B93B` warning-tick dot) and reproducible generator `scripts/build-icons.mjs` using `@resvg/resvg-js`.
   - Rendered and wired `icon.png` (1024), `android-icon-foreground.png` (safe-zone adaptive icon on `#0D1424`), `splash-icon.png` (512), and `favicon.png` (48) in `app/app.config.ts`.

@@ -25,6 +25,7 @@ import android.os.Process
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
@@ -208,10 +209,20 @@ class GuardService : Service() {
     swapsLim: Int,
     lockedOut: Boolean,
   ): View {
-    val root = LinearLayout(this).apply {
+    val root = object : LinearLayout(this) {
+      override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+          dismissOverlay()
+          goHome()
+          return true
+        }
+        return super.dispatchKeyEvent(event)
+      }
+    }.apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER_VERTICAL
-      setBackgroundColor(Color.parseColor("#F5111214"))
+      isFocusableInTouchMode = true
+      setBackgroundColor(Color.parseColor("#F50D1424"))
       setPadding(dp(24), dp(48), dp(24), dp(36))
     }
 
@@ -309,7 +320,7 @@ class GuardService : Service() {
       goHome()
     }
 
-    addButton("Go to Home screen", "#111214", "#9B9A94") {
+    addButton("Take me home", "#E8E6F5", "#0D1424") {
       dismissOverlay()
       goHome()
     }
@@ -390,14 +401,25 @@ class GuardService : Service() {
       .setContentTitle("Close to your limit")
       .setContentText("You are down $${"%.0f".format(loss)} of your $${"%.0f".format(limit)} limit.")
       .setSmallIcon(android.R.drawable.ic_dialog_alert)
-      .setAutoCancel(true).setContentIntent(openAppIntent()).build()
+      .setAutoCancel(true)
+      .setContentIntent(deepLinkIntent("tiltlock://home", REQ_HOME))
+      .addAction(0, "Park funds", deepLinkIntent("tiltlock://park", REQ_PARK))
+      .build()
     @Suppress("MissingPermission")
     nm.notify(WARN_ID, n)
   }
 
+  private fun deepLinkIntent(uri: String, requestCode: Int): PendingIntent {
+    val i = Intent(Intent.ACTION_VIEW, Uri.parse(uri)).apply {
+      setPackage(packageName)
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+    }
+    return PendingIntent.getActivity(this, requestCode, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+  }
+
   private fun openAppIntent(): PendingIntent {
     val i = packageManager.getLaunchIntentForPackage(packageName)
-      ?: Intent(Intent.ACTION_VIEW, Uri.parse("tiltlock://")).setPackage(packageName)
+      ?: Intent(Intent.ACTION_VIEW, Uri.parse("tiltlock://home")).setPackage(packageName)
     return PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
@@ -407,6 +429,8 @@ class GuardService : Service() {
     private const val STALE_MS = 20_000L
     private const val NOTIF_ID = 4101
     private const val WARN_ID = 4102
+    private const val REQ_HOME = 4201
+    private const val REQ_PARK = 4202
     private const val CH_GUARD = "tiltlock_guard"
     private const val CH_ALERT = "tiltlock_alerts"
 
