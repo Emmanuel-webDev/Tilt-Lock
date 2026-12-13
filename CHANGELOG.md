@@ -31,6 +31,7 @@ All notable milestones and changes to TiltLock will be documented here.
 - Wired `EXPO_PUBLIC_API_BASE_URL=https://tiltlock-server.vercel.app` into `app/eas.json` build profiles.
 
 ### Fixed
+- Excluded quote-to-quote swaps (`WSOL`, `USDC`, `USDT` in both legs) from `tradesLast60m` in `server/src/metrics.ts` (with 4 unit tests in `server/tests/metrics.test.ts` and updated `README.md` limitation note: SOL day-trading via USDC is not flagged for overtrading).
 - Converted `server/` relative imports from `.ts` to `.js` (`NodeNext` resolution) so Vercel Node ESM serverless functions resolve compiled modules cleanly.
 
 ### Still Open
