@@ -5,6 +5,11 @@ All notable milestones and changes to TiltLock will be documented here.
 ## [Unreleased]
 
 ### Added
+- **P1 Night Theme, Fonts & Bottom Tab Navigation**:
+  - Updated `app/src/theme/tokens.ts` to the calm night palette (`bg #0D1424`, `surface #151F36`, `raised #1E2B47`, `line #2A3A5C`, `moon #E8E6F5`, `glow #8E9BFF`) while keeping `ok`/`warn`/`trip` strictly semantic; updated `app/app.config.ts` (`userInterfaceStyle: 'dark'`) and `StatusBar style="light"`.
+  - Installed Fraunces (display headlines, greetings, overlay messages) and Manrope (UI text), holding splash via `expo-splash-screen` with a 2.5s safe fallback to system fonts; big numeric displays keep the system font with `tabular-nums` for reliable alignment.
+  - Added `@react-navigation/bottom-tabs` with **Home**, **Trades**, **Guard** (combined Guarded Apps + Limits in `app/src/screens/Guard.tsx`), and **Settings** tabs; kept **Overlay** and **Park** as full-screen modals outside tabs; wired deep links `tiltlock://home`, `tiltlock://trades`, `tiltlock://guard`, `tiltlock://settings`, `tiltlock://park`, and `tiltlock://overlay`.
+  - Updated `Dashboard.tsx` with Fraunces greeting, calm status line, and next-unlock countdown banner when locked out; anchored primary actions at the bottom for one-handed use across screens; honoured Reduce Motion in `LivePulse` and `ScanningCard`.
 - **P0 / P0b Calm Night Overlay**:
   - Time-aware overlay copy engine (`app/src/core/copy.ts`) with local day phases (`lateNight`, `earlyMorning`, `midday`, `evening`, `night`), deterministic seeded selection, no-immediate-repeat tracking, rule-specific copy (`loss`, `streak`, `swaps`, `lockout`), Dashboard greeting (`getGreeting`), and lockout countdown (`formatCountdown`).
   - Unit tests (`app/tests/copy.test.ts`) covering all 10 local phase boundaries, determinism, no immediate repeat, and placeholder completeness.
