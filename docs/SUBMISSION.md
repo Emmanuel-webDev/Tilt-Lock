@@ -8,21 +8,21 @@ Target: **Long Tail Hackathon (CoinGecko API x Superteam)** — Seeker Mobile Tr
 - **Final submission:** Dec 15, 23:59 UTC
 
 ## Final Submission Checklist
-- [ ] CoinGecko Pro API smoke test (`server/scripts/smoke.mjs`) passes against a live Solana wallet; any field mismatches fixed + unit-tested.
-- [ ] Server deployed to Vercel (`GET /api/health` and `GET /api/tilt/status?wallet=...` verified).
-- [ ] `app/.env` / EAS env configured with deployed `EXPO_PUBLIC_API_BASE_URL`.
-- [ ] Preview / release APK built via `eas build --platform android --profile preview` (and `production`).
-- [ ] APK installed on a clean Android phone with Fake Wallet:
+- [x] CoinGecko Pro API smoke test (`server/scripts/smoke.mjs`) passes against a live Solana wallet; response shape pinned with unit test (`server/tests/coingecko.test.ts`).
+- [x] Server deployed to Vercel (`https://tiltlock-server.vercel.app`; `GET /api/health`, `GET /api/tilt/status`, and `GET /api/seeker/challenge` verified HTTP 200).
+- [x] `app/.env` and `app/eas.json` configured with deployed `EXPO_PUBLIC_API_BASE_URL`.
+- [x] Standalone `arm64-v8a` APK built via `eas build --platform android --profile preview` (`versionCode 5`, commit `5a1bbff`).
+- [ ] Clean-phone walkthrough on `versionCode 5` with Fake Wallet:
   - [ ] Connect & sign works first try.
   - [ ] Permissions granted (Usage access + Display over other apps).
-  - [ ] Guarded apps selected + limits configured.
+  - [ ] Guarded apps selected + limits configured in **Guard** tab.
   - [ ] Dashboard empty state → **Load sample data** → **Simulate tilt**.
-  - [ ] Opening guarded app triggers full-screen TiltLock overlay within ~3 seconds.
-  - [ ] Overlay actions tested: **Lock me out** (goes home), **Continue anyway** (30s wait + typed phrase), Back button (goes home), **Park my funds**.
+  - [ ] Opening guarded app triggers redesigned calm night overlay within ~3 seconds (phase gradient, breathing circle, time-of-day copy).
+  - [ ] Overlay actions tested: **Take me home**, **Lock me out until morning** (goes home + haptic), **Continue anyway** (30s wait + typed phrase), Back button (goes home), **Park my funds**.
 - [ ] 2–4 real screenshots / GIFs added to `README.md`.
-- [ ] Preview / release APK attached to GitHub Releases (`v0.4.0-first-apk`, `v1.0.0-submission`) and linked in `README.md`.
+- [ ] APK attached to GitHub Releases (`v0.4.0-first-apk`, `v1.0.0-submission`) and linked in `README.md`.
 - [ ] Demo video recorded (<= 3 minutes) and linked in `README.md`.
-- [ ] `bash scripts/check-secrets.sh`, `server` tests/typecheck, and `app` tests/typecheck all pass.
+- [x] `bash scripts/check-secrets.sh`, `server` tests (20/20) & typecheck, and `app` tests (19/19) & typecheck all pass.
 - [ ] Tag `v1.0.0-submission` pushed to public repo.
 
 ## 3-Minute Demo Script (with Fake Wallet)
