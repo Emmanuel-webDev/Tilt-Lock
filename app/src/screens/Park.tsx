@@ -6,6 +6,7 @@ import { api } from '../api/client';
 import type { Holding, SwapQuote } from '../api/client';
 import { BackHeader, Banner, BottomNav, Button, Card, CoinGeckoBadge, H1, LivePulse, P, ScanningCard, Screen, Small, usd } from '../components/ui';
 import { PARK_TARGETS } from '../config';
+import { hapticSuccess } from '../core/haptics';
 import { shouldUseSampleData } from '../core/sampleState';
 import { nextMorning } from '../core/time';
 import { demoHoldings } from '../demo/sample';
@@ -80,6 +81,7 @@ export default function Park({ navigation }: NativeStackScreenProps<RootStackPar
       const until = nextMorning();
       setLockout(until);
       logEvent('parked', `${usingSample ? '(sample) ' : ''}Parked ${picked.length} token(s) into ${target.symbol}`);
+      void hapticSuccess();
       syncGuard();
       TiltGuard.goHome();
     } catch (e) {
