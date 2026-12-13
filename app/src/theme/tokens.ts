@@ -8,6 +8,7 @@ export const color = {
   line: '#2A3A5C',
   moon: '#E8E6F5',
   glow: '#8E9BFF',
+  spark: '#F6B93B',
 
   text: '#E8E6F5',
   muted: '#A6B1CE',
