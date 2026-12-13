@@ -52,10 +52,10 @@ export default function WatchedApps({ navigation, route }: NativeStackScreenProp
   };
 
   return (
-    <Screen>
+    <Screen footer={<Button label={onboarding ? 'Continue' : 'Save apps'} onPress={save} />}>
       <BackHeader
         label={onboarding ? 'Back' : 'Home'}
-        onPress={() => (onboarding && navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Dashboard'))}
+        onPress={() => (onboarding && navigation.canGoBack() ? navigation.goBack() : navigation.navigate('MainTabs', { screen: 'Home' }))}
       />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Small>{onboarding ? 'Step 2 of 3' : 'Guarded apps'}</Small>
@@ -123,7 +123,6 @@ export default function WatchedApps({ navigation, route }: NativeStackScreenProp
           </Pressable>
         );
       })}
-      <Button label={onboarding ? 'Continue' : 'Save apps'} onPress={save} />
     </Screen>
   );
 }
