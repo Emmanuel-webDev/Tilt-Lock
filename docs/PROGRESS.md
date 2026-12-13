@@ -93,3 +93,7 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
   - Built combined `app/src/screens/Guard.tsx` (Limits + Guarded Apps) and wired `@react-navigation/bottom-tabs` (**Home · Trades · Guard · Settings**) with **Overlay** and **Park** as full-screen modals and deep links (`tiltlock://home`, `/trades`, `/park`, `/overlay`).
   - Updated `Dashboard.tsx` (greeting, calm status line, next-unlock banner), anchored primary buttons in bottom footers for one-handed use, and made `LivePulse` and `ScanningCard` honour Reduce Motion.
   - Verified `npm test` (19/19), `npm run typecheck` (0 errors), `scripts/check-secrets.sh` (passed), and `npx expo-doctor` (19/20).
+- **P2 (`feat/p2-brand-logo`)**:
+  - Created `app/assets/brand/logo.svg` (balanced crescent moon `#E8E6F5` on `#0D1424` with `#F6B93B` warning-tick dot) and `scripts/build-icons.mjs` (`@resvg/resvg-js`) to render `icon.png`, `android-icon-foreground.png` (inside 66% safe zone), `splash-icon.png`, and `favicon.png` (verified crisp at 48px).
+  - Wired all icons in `app/app.config.ts`, updated `BrandMark` in `app/src/components/ui.tsx`, and added the logo + `"TiltLock"` + `"Set it sober. Keep it honest."` tagline to `app/src/screens/Connect.tsx`.
+  - Verified `npm test` (19/19), `npm run typecheck` (0 errors), `scripts/check-secrets.sh` (passed), and `npx expo-doctor` (19/20).
