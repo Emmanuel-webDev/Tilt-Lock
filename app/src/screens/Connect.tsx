@@ -77,13 +77,16 @@ export default function Connect() {
 
   return (
     <Screen scroll footer={footer} style={{ flexGrow: 1, justifyContent: 'center', gap: 22 }}>
-      <View style={{ alignItems: 'flex-start', gap: 14 }}>
-        <BrandMark size={48} />
-        <H1 style={{ fontSize: 34, lineHeight: 41, letterSpacing: -0.6 }}>
-          Set limits while calm.{'\n'}Stop revenge trades.
+      <View style={{ alignItems: 'center', gap: 14, paddingTop: 8 }}>
+        <BrandMark size={76} />
+        <H1 style={{ fontSize: 36, lineHeight: 42, letterSpacing: -0.5, textAlign: 'center' }}>
+          TiltLock
         </H1>
-        <P>
-          TiltLock watches your realized Solana losses and steps in over your trading apps when you cross your own rules.
+        <Text style={{ color: color.moon, fontSize: 18, lineHeight: 25, textAlign: 'center', fontWeight: '500' }}>
+          Set it sober. Keep it honest.
+        </Text>
+        <P style={{ textAlign: 'center' }}>
+          Watches your realized Solana losses and steps in calmly over your trading apps when you cross your own limits.
         </P>
       </View>
 

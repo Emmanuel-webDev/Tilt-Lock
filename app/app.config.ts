@@ -20,6 +20,9 @@ const config: ExpoConfig = {
     // Permissions for the TiltGuard native module (including SYSTEM_ALERT_WINDOW
     // and PACKAGE_USAGE_STATS) are declared in modules/tilt-guard/android/src/main/AndroidManifest.xml.
   },
+  web: {
+    favicon: './assets/images/favicon.png',
+  },
   plugins: [
     [
       'expo-dev-client',

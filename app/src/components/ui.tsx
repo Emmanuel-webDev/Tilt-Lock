@@ -3,7 +3,7 @@ import { ActivityIndicator, Animated, Easing, Image, Linking, Pressable, ScrollV
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Edge } from 'react-native-safe-area-context';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, Mask, Rect } from 'react-native-svg';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { color, font, radius, space, type } from '../theme/tokens';
 
@@ -45,19 +45,25 @@ export function Screen({
   );
 }
 
-/** Geometric TiltLock brand mark (replaced with crescent moon SVG in P2). */
+/** Crescent moon + amber warning-tick dot brand mark (mirrors assets/brand/logo.svg). */
 export function BrandMark({ size = 38 }: { size?: number }) {
+  const maskId = `tiltlock-moon-${size}`;
   return (
-    <View style={[s.brandBox, { width: size, height: size, borderRadius: Math.round(size * 0.26) }]}>
-      <Svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24" fill="none">
-        <Rect x="4" y="10" width="16" height="11" rx="3.5" fill={color.moon} />
-        <Path
-          d="M8 10V7.5C8 5.015 9.79 3 12 3C14.21 3 16 5.015 16 7.5V10"
-          stroke={color.glow}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <Path d="M12.5 13L10.3 16H12.2L11.5 18.5L13.9 15.2H12L12.5 13Z" fill={color.bg} />
+    <View
+      style={[s.brandBox, { width: size, height: size, borderRadius: Math.round(size * 0.24) }]}
+      accessible
+      accessibilityLabel="TiltLock crescent moon logo"
+    >
+      <Svg width={size} height={size} viewBox="0 0 1024 1024">
+        <Defs>
+          <Mask id={maskId}>
+            <Rect width="1024" height="1024" fill="#ffffff" />
+            <Circle cx="598" cy="434" r="236" fill="#000000" />
+          </Mask>
+        </Defs>
+        <Rect width="1024" height="1024" rx="224" fill={color.bg} />
+        <Circle cx="486" cy="536" r="286" fill={color.moon} mask={`url(#${maskId})`} />
+        <Circle cx="696" cy="328" r="42" fill={color.spark} />
       </Svg>
     </View>
   );

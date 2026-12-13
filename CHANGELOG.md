@@ -5,6 +5,10 @@ All notable milestones and changes to TiltLock will be documented here.
 ## [Unreleased]
 
 ### Added
+- **P2 Brand Logo & Icons**:
+  - Added source SVG `app/assets/brand/logo.svg` (soft `#E8E6F5` crescent moon on `#0D1424` rounded square with warm `#F6B93B` warning-tick dot) and reproducible generator `scripts/build-icons.mjs` using `@resvg/resvg-js`.
+  - Rendered and wired `icon.png` (1024), `android-icon-foreground.png` (safe-zone adaptive icon on `#0D1424`), `splash-icon.png` (512), and `favicon.png` (48) in `app/app.config.ts`.
+  - Updated `BrandMark` in `app/src/components/ui.tsx` to match the crescent-moon SVG and displayed it on `Connect.tsx` above `"TiltLock"` with the tagline `"Set it sober. Keep it honest."`.
 - **P1 Night Theme, Fonts & Bottom Tab Navigation**:
   - Updated `app/src/theme/tokens.ts` to the calm night palette (`bg #0D1424`, `surface #151F36`, `raised #1E2B47`, `line #2A3A5C`, `moon #E8E6F5`, `glow #8E9BFF`) while keeping `ok`/`warn`/`trip` strictly semantic; updated `app/app.config.ts` (`userInterfaceStyle: 'dark'`) and `StatusBar style="light"`.
   - Installed Fraunces (display headlines, greetings, overlay messages) and Manrope (UI text), holding splash via `expo-splash-screen` with a 2.5s safe fallback to system fonts; big numeric displays keep the system font with `tabular-nums` for reliable alignment.
