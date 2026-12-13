@@ -105,3 +105,7 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
   - Verified statements (a)–(h) against `server/src/metrics.ts`, `server/src/tilt.ts`, `server/src/coingecko.ts`, `app/src/screens/Park.tsx`, `GuardService.kt`, and CoinGecko's wallet-trades docs (marking failed tx exclusion and staking/LP/lending/NFT/perps labeling honestly as unverified, and documenting the post-lockout rolling 24h nuance for Park sales).
   - Pinned current behavior with 4 new unit tests in `server/tests/metrics.test.ts` (17/17 server tests passing).
   - Documented `"How TiltLock counts activity"` in `README.md`, cost basis rule in `docs/ARCHITECTURE.md`, and added `"How TiltLock counts"` card to `app/src/screens/Settings.tsx`.
+- **STEP 5 (`fix/exclude-quote-swaps-hourly`)**:
+  - Excluded quote-to-quote swaps (`WSOL`, `USDC`, `USDT` in both legs) from `tradesLast60m` only in `server/src/metrics.ts`.
+  - Updated/added 4 unit tests in `server/tests/metrics.test.ts` (20/20 server tests passing) and updated `README.md` (`"Swaps per hour"` + limitation that SOL day-trading via USDC is not flagged for overtrading).
+  - Redeployed `server/` to `https://tiltlock-server.vercel.app`.

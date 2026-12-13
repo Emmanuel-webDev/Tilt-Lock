@@ -153,7 +153,10 @@ export function computeMetrics(swaps: Swap[], seeds: Map<string, Seed>, now: num
     else break;
   }
 
-  const recentTx = new Set(swaps.filter((s) => s.ts >= hourAgo && s.ts <= now).map((s) => s.txHash));
+  const isQuoteOnly = (s: Swap) => QUOTE_MINTS.has(s.fromMint) && QUOTE_MINTS.has(s.toMint);
+  const recentTx = new Set(
+    swaps.filter((s) => s.ts >= hourAgo && s.ts <= now && !isQuoteOnly(s)).map((s) => s.txHash),
+  );
 
   const perToken = new Map<string, { symbol: string; pnlUsd: number }>();
   for (const c of day) {
