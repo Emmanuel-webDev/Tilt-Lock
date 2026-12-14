@@ -14,7 +14,7 @@ Target: **Long Tail Hackathon (CoinGecko API x Superteam)** — Seeker Mobile Tr
 - [x] Standalone `arm64-v8a` release APK built via `eas build --platform android --profile production` (`versionCode 6`, commit `075f3d8`, 37.7 MB).
 - [x] Release APK attached to GitHub Release `v1.0.0-submission` (https://github.com/Emmanuel-webDev/Tilt-Lock/releases/tag/v1.0.0-submission) and linked in `README.md`.
 - [x] Demo video recorded (<= 3 minutes) and linked in `README.md`: https://youtube.com/shorts/luRwP55rJ4M?feature=share
-- [ ] 2–4 real screenshots / GIFs added to `README.md` (optional polish before final form submit).
+- [x] 4 real screenshots embedded in `README.md` (`docs/screenshots/01-connect.jpg` .. `04-park.jpg`).
 - [x] `bash scripts/check-secrets.sh`, `server` tests (20/20) & typecheck, and `app` tests (19/19) & typecheck all pass.
 - [x] Tag `v1.0.0-submission` published on public repo.
 
