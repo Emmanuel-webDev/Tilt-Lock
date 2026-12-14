@@ -15,10 +15,9 @@ Built for the **Long Tail Hackathon** (CoinGecko API x Superteam) — **Seeker M
 
 ## Screenshots
 
-- `TODO 1: Connect & Sign (crescent-moon logo, "Set it sober. Keep it honest.", Mobile Wallet Adapter + Fake Wallet)`
-- `TODO 2: Dashboard (Fraunces greeting, TiltDial, 24h loss, losing streak, swaps/hr, CoinGecko attribution, 4-tab bar)`
-- `TODO 3: Calm Night Overlay over Phantom (phase gradient, breathing circle, time-of-day copy, thumb-zone "Take me home")`
-- `TODO 4: Park Funds flow (USDC / SOL / SKR via Jupiter + Guard tab)`
+| Connect & Sign | Calm-Self Limits | Calm Night Overlay | Park Your Funds |
+| :---: | :---: | :---: | :---: |
+| ![Connect & Sign](docs/screenshots/01-connect.jpg) | ![Set Limits While Calm](docs/screenshots/02-limits.jpg) | ![Calm Night Overlay](docs/screenshots/03-overlay.jpg) | ![Park Your Funds](docs/screenshots/04-park.jpg) |
 
 ## Built from the official Solana Mobile template, and what we added
 
