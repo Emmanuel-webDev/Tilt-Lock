@@ -6,12 +6,12 @@ Built for the **Long Tail Hackathon** (CoinGecko API x Superteam) — **Seeker M
 
 ## Download APK
 
-- **Android APK (`versionCode 5`, commit `5a1bbff`):** https://expo.dev/artifacts/eas/necKMXlgyzzQ1Wr3F5J7XFVY2WRh6v1fUJy4Rczckcg.apk
-- **GitHub Release:** `TODO — attach APK to https://github.com/Emmanuel-webDev/Tilt-Lock/releases/tag/v1.0.0-submission`
+- **GitHub Release (`v1.0.0-submission`, 37.7 MB):** https://github.com/Emmanuel-webDev/Tilt-Lock/releases/tag/v1.0.0-submission
+- **Direct APK download:** https://github.com/Emmanuel-webDev/Tilt-Lock/releases/download/v1.0.0-submission/application-bb12d910-6f49-4921-a93a-b31788015a43.apk
 
 ## Demo Video
 
-- **3-minute walkthrough:** `TODO — add demo video link (max 3 minutes)`
+- **Demo walkthrough:** https://youtube.com/shorts/luRwP55rJ4M?feature=share
 
 ## Screenshots
 

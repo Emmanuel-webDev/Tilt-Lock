@@ -2,6 +2,13 @@
 
 All notable milestones and changes to TiltLock will be documented here.
 
+## [1.0.0-submission] - 2026-12-14
+
+### Released
+- Published Android `production` release APK (`versionCode 6`, 37.7 MB) on GitHub Release `v1.0.0-submission`.
+- Verified live Park pipeline end-to-end against `https://tiltlock-server.vercel.app` (`/api/wallet/holdings` 200, `/api/swap/quote` 200, `/api/swap/build` 200, `VersionedTransaction.deserialize` OK).
+- Wired GitHub Release APK link and demo video link into `README.md` and `docs/SUBMISSION.md`.
+
 ## [Unreleased]
 
 ### Added

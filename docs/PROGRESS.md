@@ -116,3 +116,11 @@ Dated log of real engineering sessions, verification results, setbacks, and deci
   - Device testing on `versionCode 5` hit `-1 / authorization request failed` on the second back-to-back `transact()` call in `verifySeeker`. Fixed by combining `authorize` + `/api/seeker/challenge` + `signMessages` into a single `transact()` session (`connectAndVerifySingleSession`) and adding `authorizeWithFallback` in `app/src/wallet/mwa.ts`.
   - Removed 7 unused Expo template / old color logo assets from `app/assets/images/`, rewrote `README.md` strictly from verified code with exact required hackathon section titles, and updated `docs/SUBMISSION.md`.
   - Verified app tests (19/19), server tests (20/20), typecheck (0 errors), and `scripts/check-secrets.sh` (passed). Triggering final `production` release APK build.
+
+## 2026-12-14
+
+### Production release APK, live Park verification, and submission links
+- Built `production` release APK (`versionCode 6`, commit `075f3d8`, `bb12d910-6f49-4921-a93a-b31788015a43`, 37.7 MB).
+- Verified live Park swap pipeline end-to-end against `https://tiltlock-server.vercel.app` (no broadcast): `/api/wallet/holdings` (200), `/api/swap/quote` BONK→USDC (200), `/api/swap/build` (200, 1,164-char base64 tx), `VersionedTransaction.deserialize` (v0, 4 compiled instructions).
+- Published GitHub Release `v1.0.0-submission` with the 37.7 MB Android release APK attached.
+- Recorded demo video (`https://youtube.com/shorts/luRwP55rJ4M?feature=share`) and updated `README.md`, `docs/SUBMISSION.md`, and `CHANGELOG.md`.
