@@ -11,19 +11,12 @@ Target: **Long Tail Hackathon (CoinGecko API x Superteam)** — Seeker Mobile Tr
 - [x] CoinGecko Pro API smoke test (`server/scripts/smoke.mjs`) passes against a live Solana wallet; response shape pinned with unit test (`server/tests/coingecko.test.ts`).
 - [x] Server deployed to Vercel (`https://tiltlock-server.vercel.app`; `GET /api/health`, `GET /api/tilt/status`, and `GET /api/seeker/challenge` verified HTTP 200).
 - [x] `app/.env` and `app/eas.json` configured with deployed `EXPO_PUBLIC_API_BASE_URL`.
-- [x] Standalone `arm64-v8a` APK built via `eas build --platform android --profile preview` (`versionCode 5`, commit `5a1bbff`).
-- [ ] Clean-phone walkthrough on `versionCode 5` with Fake Wallet:
-  - [ ] Connect & sign works first try.
-  - [ ] Permissions granted (Usage access + Display over other apps).
-  - [ ] Guarded apps selected + limits configured in **Guard** tab.
-  - [ ] Dashboard empty state → **Load sample data** → **Simulate tilt**.
-  - [ ] Opening guarded app triggers redesigned calm night overlay within ~3 seconds (phase gradient, breathing circle, time-of-day copy).
-  - [ ] Overlay actions tested: **Take me home**, **Lock me out until morning** (goes home + haptic), **Continue anyway** (30s wait + typed phrase), Back button (goes home), **Park my funds**.
-- [ ] 2–4 real screenshots / GIFs added to `README.md`.
-- [ ] APK attached to GitHub Releases (`v0.4.0-first-apk`, `v1.0.0-submission`) and linked in `README.md`.
-- [ ] Demo video recorded (<= 3 minutes) and linked in `README.md`.
+- [x] Standalone `arm64-v8a` release APK built via `eas build --platform android --profile production` (`versionCode 6`, commit `075f3d8`, 37.7 MB).
+- [x] Release APK attached to GitHub Release `v1.0.0-submission` (https://github.com/Emmanuel-webDev/Tilt-Lock/releases/tag/v1.0.0-submission) and linked in `README.md`.
+- [x] Demo video recorded (<= 3 minutes) and linked in `README.md`: https://youtube.com/shorts/luRwP55rJ4M?feature=share
+- [ ] 2–4 real screenshots / GIFs added to `README.md` (optional polish before final form submit).
 - [x] `bash scripts/check-secrets.sh`, `server` tests (20/20) & typecheck, and `app` tests (19/19) & typecheck all pass.
-- [ ] Tag `v1.0.0-submission` pushed to public repo.
+- [x] Tag `v1.0.0-submission` published on public repo.
 
 ## 3-Minute Demo Script (with Fake Wallet)
 
@@ -52,5 +45,5 @@ Target: **Long Tail Hackathon (CoinGecko API x Superteam)** — Seeker Mobile Tr
 > - Seeker Genesis Token holders unlock unlimited guarded apps
 >
 > Built for the Long Tail Hackathon with @superteam.
-> Repo + APK: https://github.com/Emmanuel-webDev/Tilt-Lock
-> Demo: [DEMO_LINK]
+> Repo + APK: https://github.com/Emmanuel-webDev/Tilt-Lock/releases/tag/v1.0.0-submission
+> Demo: https://youtube.com/shorts/luRwP55rJ4M?feature=share
